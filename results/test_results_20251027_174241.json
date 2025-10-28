@@ -1,0 +1,32 @@
+{
+  "timestamp": "2025-10-27T17:42:41.844505",
+  "total_tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "test_name": "Corporate Action - Tender Offer Instruction",
+      "expected": "Corporate Actions",
+      "actual": "Corporate Actions",
+      "confidence": 95,
+      "reasoning": "The email explicitly discusses a mandatory tender offer, which is a type of corporate action. It includes detailed instructions and deadlines related to the corporate action, and the sender is the Corporate Actions Team. The attachment is also titled 'Corporate Action Notice'.",
+      "success": true
+    },
+    {
+      "test_name": "Dividend Payment Notice",
+      "expected": "Dividend Notice",
+      "actual": "Dividend Notice",
+      "confidence": 100,
+      "reasoning": "The email explicitly informs the recipient about a quarterly dividend payment, including detailed dividend information such as units held, dividend rate, payment date, and tax classification. The subject line, body content, and attachment all focus on dividend payment details, which clearly fits the Dividend Notice category.",
+      "success": true
+    },
+    {
+      "test_name": "Quarterly Account Statement",
+      "expected": "Account Statement",
+      "actual": "Account Statement",
+      "confidence": 95,
+      "reasoning": "The email clearly indicates it contains a quarterly account statement with detailed portfolio values, performance metrics, and an attached statement document. The subject, body content, and attachment all align with typical account statement communications.",
+      "success": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# =============================================================================
+# MAIL DOCUMENT CLASSIFIER - DEPENDENCIES
+# =============================================================================
+
+# Core dependencies
+python-dotenv>=1.0.0
+
+# Azure OpenAI (replacing Azure AI Agents)
+openai>=1.12.0
+
+# Azure Identity (for authentication)
+azure-identity>=1.18.0
+
+# Azure Document Intelligence
+azure-ai-documentintelligence>=1.0.0
+azure-ai-formrecognizer>=3.3.0
+
+# Azure Blob Storage
+azure-storage-blob>=12.19.0
+
+# Microsoft Graph API for Office 365
+msgraph-sdk>=1.0.0
+
+# Additional utilities
+requests>=2.31.0
+aiohttp>=3.9.0
+
+# Optional: Azure Text Analytics for enhanced classification
+azure-ai-textanalytics>=5.3.0

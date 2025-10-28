@@ -1,0 +1,398 @@
+# 📧 Mail Document Classifier - Multi-Agent System
+
+A sophisticated Python-based solution that uses **Azure AI Agents** to automatically process emails from Office 365, classify them into categories, and extract structured content from attachments.
+
+## 🏗️ Architecture
+
+This solution implements a **sequential multi-agent pipeline** with three specialized agents:
+
+```
+┌─────────────────┐      ┌──────────────────┐      ┌─────────────────────┐
+│   Mail Agent    │  →   │ Classifier Agent │  →   │ Extractor Agent     │
+├─────────────────┤      ├──────────────────┤      ├─────────────────────┤
+│ - Office 365    │      │ - Azure AI       │      │ - Document          │
+│   Integration   │      │   Agents         │      │   Intelligence      │
+│ - Fetch emails  │      │ - Email          │      │ - Markdown          │
+│ - Save to Blob  │      │   classification │      │   extraction        │
+└─────────────────┘      └──────────────────┘      └─────────────────────┘
+```
+
+### Agent Responsibilities
+
+#### 1. **Mail Agent** (`mail_agent.py`)
+- Connects to Office 365 mailbox using **Microsoft Graph API**
+- Retrieves emails with attachments
+- Saves attachments to **Azure Blob Storage**
+- Marks processed emails as read
+
+#### 2. **Classifier Agent** (`classifier_agent.py`)
+- Uses **Azure AI Agents** (without external frameworks)
+- Classifies emails based on:
+  - Email subject
+  - Email body content
+  - Attachment names
+- Assigns emails to predefined categories (configurable via `.env`)
+- Provides confidence scores and reasoning
+
+#### 3. **Document Extractor Agent** (`extractor_agent.py`)
+- Uses **Azure Document Intelligence**
+- Extracts markdown from various document formats:
+  - PDF, DOCX, XLSX, PPTX
+  - Images (JPG, PNG, TIFF)
+  - HTML, TXT
+- Provides structured markdown output
+
+#### 4. **Orchestrator** (`orchestrator.py`)
+- Coordinates sequential agent invocation
+- Manages data flow between agents
+- Provides error handling and logging
+- Saves processing results
+
+## 🚀 Features
+
+- ✅ **Pure Azure AI Agents** - No external agent frameworks required
+- ✅ **Office 365 Integration** - Direct mailbox access via Microsoft Graph API
+- ✅ **Automatic Classification** - AI-powered email categorization
+- ✅ **Document Extraction** - Extract text content from attachments
+- ✅ **Blob Storage Integration** - Persistent attachment storage
+- ✅ **Continuous Monitoring** - Optional polling mode for new emails
+- ✅ **Configurable Categories** - Define your own classification labels
+- ✅ **CLI Interface** - Easy command-line operation
+
+## 📋 Prerequisites
+
+### Azure Resources
+
+1. **Azure AI OpenAI**
+   - endpoint URL, KEY
+   - Model deployment (e.g., GPT-4o)
+
+2. **Microsoft Entra ID App Registration**
+   - Client ID, Client Secret, Tenant ID
+   - Permissions: `Mail.Read`, `Mail.ReadWrite`
+   - 📖 **See detailed setup guide**: [AZURE_APP_REGISTRATION_GUIDE.md](AZURE_APP_REGISTRATION_GUIDE.md)
+
+3. **Azure Storage Account**
+   - Container for email attachments
+   - Connection string or managed identity
+
+4. **Azure Document Intelligence**
+   - Endpoint URL
+   - API key or managed identity
+
+5. **Office 365 Mailbox**
+   - User email address
+   - Mailbox folder ID (optional, defaults to inbox)
+
+## 🔧 Installation
+
+### 1. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Configure Environment Variables
+
+Edit the `.env` file with your Azure credentials:
+
+```bash
+# Azure OpenAI
+AZURE_OPENAI_ENDPOINT="https://your-resource.openai.azure.com/"
+AZURE_OPENAI_DEPLOYMENT_NAME="gpt-4.1-mini"
+AZURE_OPENAI_API_KEY="your-api-key-here"
+
+# Microsoft Graph API
+MICROSOFT_TENANT_ID="your-tenant-id"
+MICROSOFT_CLIENT_ID="your-client-id"
+MICROSOFT_CLIENT_SECRET="your-client-secret"
+OFFICE365_USER_EMAIL="user@yourdomain.com"
+
+# Azure Storage
+AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;AccountName=..."
+AZURE_STORAGE_CONTAINER_NAME="email-attachments"
+
+# Azure Document Intelligence
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT="https://your-resource.cognitiveservices.azure.com/"
+AZURE_DOCUMENT_INTELLIGENCE_KEY="your-key"
+
+# Classification Labels (customize as needed)
+CLASSIFICATION_LABELS="Corporate Actions,Dividend Notice,Account Statement,Trade Confirmation,Client Communication"
+```
+
+## 📖 Usage
+
+### One-Time Processing
+
+Process up to 10 unread emails:
+
+```bash
+python main.py
+```
+
+Process specific number of emails:
+
+```bash
+python main.py --max-emails 5
+```
+
+Process all emails (including read ones):
+
+```bash
+python main.py --all
+```
+
+Skip document extraction:
+
+```bash
+python main.py --no-extract
+```
+
+### Continuous Monitoring Mode
+
+Monitor mailbox and process new emails automatically:
+
+```bash
+python main.py --continuous
+```
+
+With custom polling interval (set in `.env`):
+
+```bash
+# In .env file:
+EMAIL_POLL_INTERVAL=120  # Check every 2 minutes
+```
+
+### Local File Processing Mode (Without Office 365)
+
+Test the classification and extraction agents without connecting to Office 365:
+
+```bash
+python main.py --skip-mailbox
+```
+
+This mode is useful for:
+- Testing when you can't access the mailbox (e.g., Conditional Access issues)
+- Development without needing Office 365 credentials
+- Demos using local sample files
+
+The program will interactively prompt you for:
+1. Email subject
+2. Email body (multi-line input)
+3. Sender email address
+4. Attachment file paths (with validation)
+
+**See complete guide**: [LOCAL_FILE_PROCESSING.md](LOCAL_FILE_PROCESSING.md) 📖
+
+**Quick example**:
+```bash
+python main.py --skip-mailbox
+
+# When prompted:
+# Subject: Invoice #12345
+# Body: Please find attached the invoice...
+# From: accounting@example.com
+# Attachment 1: sample_invoice.txt
+```
+
+### Command-Line Options
+
+```
+Options:
+  -h, --help            Show help message
+  -c, --continuous      Run in continuous monitoring mode
+  -m, --max-emails N    Maximum emails to process per batch (default: 10)
+  -a, --all             Process all emails (including read ones)
+  --skip-mailbox        Process local files instead of fetching from mailbox
+  --no-extract          Skip document extraction
+  --no-save             Don't save results to files
+```
+
+## 📊 Output
+
+### Processing Results
+
+Results are saved to `results/email_processing_TIMESTAMP.json`:
+
+```json
+{
+  "start_time": "2025-10-24 10:30:00",
+  "end_time": "2025-10-24 10:32:15",
+  "duration_seconds": 135.2,
+  "emails_processed": 5,
+  "emails_classified": 5,
+  "documents_extracted": 8,
+  "results": [
+    {
+      "email_id": "AAMkAGU0...",
+      "email_subject": "Invoice #12345",
+      "email_from": "accounting@example.com",
+      "classification": {
+        "category": "Invoice",
+        "confidence": 95,
+        "reasoning": "Email contains invoice number and payment terms",
+        "keywords": ["invoice", "payment", "due"]
+      },
+      "extractions": [
+        {
+          "filename": "invoice_12345.pdf",
+          "success": true,
+          "character_count": 2543,
+          "markdown": "# Invoice #12345\n\n..."
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Extracted Documents
+
+Markdown files are saved to `extracted_documents/`:
+
+```
+extracted_documents/
+├── invoice_12345.md
+├── contract_draft.md
+└── quarterly_report.md
+```
+
+## 🧪 Testing Individual Components
+
+### Test Mail Agent
+
+```bash
+cd <project_folder>
+python mail_agent.py
+```
+
+### Test Classifier Agent
+
+```bash
+python classifier_agent.py
+```
+
+### Test Extractor Agent
+
+```bash
+python extractor_agent.py
+```
+
+### Test Orchestrator
+
+```bash
+python orchestrator.py
+```
+
+## 🎯 Customization
+
+### Changing Email Filtering
+
+Modify in `mail_agent.py`:
+
+```python
+# Only fetch emails from specific sender
+query_params.filter = "from/emailAddress/address eq 'specific@example.com'"
+
+# Only fetch emails with specific subject keywords
+query_params.filter = "contains(subject, 'important')"
+```
+
+### Custom Document Processing
+
+Extend `extractor_agent.py` to add custom post-processing:
+
+```python
+def custom_markdown_processing(markdown_content: str) -> str:
+    # Add your custom processing logic
+    processed = markdown_content.upper()  # Example
+    return processed
+```
+
+## 📁 Project Structure
+
+```
+mail-doc-classifier/
+├── .env                              # Environment configuration
+├── requirements.txt                  # Python dependencies
+├── main.py                           # Main entry point with CLI
+├── orchestrator.py                   # Multi-agent orchestration
+├── mail_agent.py                     # Office 365 email fetching
+├── classifier_agent.py               # Email classification agent
+├── extractor_agent.py                # Document extraction agent
+├── diagnose_auth.py                  # Authentication diagnostic tool
+├── README.md                         # This file
+├── LOCAL_FILE_PROCESSING.md          # 🆕 Guide for local file testing
+├── AZURE_APP_REGISTRATION_GUIDE.md   # Office 365 setup guide
+├── results/                          # Processing results (created automatically)
+│   ├── email_processing_*.json
+│   └── local_processing_*.json       # 🆕 Results from local mode
+└── extracted_documents/              # Extracted markdown files (created automatically)
+    └── *.md
+```
+
+## 🐛 Troubleshooting
+
+### Authentication Errors
+
+### Microsoft Graph API Errors
+
+**Problem**: `Missing Microsoft Graph API credentials`
+
+**Solution**: 
+1. Create App Registration in Azure Portal
+2. Add API permissions: `Mail.Read`, `Mail.ReadWrite`
+3. Grant admin consent
+4. Update `.env` with Client ID, Secret, and Tenant ID
+
+### Conditional Access Blocked (AADSTS53003)
+
+**Problem**: `Access has been blocked by Conditional Access policies`
+
+**Solution**: 
+1. **Run diagnostic**: `python3 diagnose_auth.py`
+2. **See detailed guide**: [TROUBLESHOOTING_CONDITIONAL_ACCESS.md](TROUBLESHOOTING_CONDITIONAL_ACCESS.md)
+3. **Quick fix**: Exempt your app from CA policies in Azure Portal
+4. **Alternative**: Add your IP as a trusted location
+
+### Document Extraction Fails
+
+**Problem**: `Document analysis failed`
+
+**Solution**:
+1. Verify Document Intelligence endpoint and key
+2. Check if document format is supported
+3. Ensure blob URLs are accessible (use SAS tokens if needed)
+
+## 🔄 Migration from Logic Apps
+
+This solution replaces the Logic App workflow with:
+
+| Logic App Component | Python Equivalent |
+|---------------------|-------------------|
+| Office 365 Connector | Microsoft Graph API (`msgraph-sdk`) |
+| "When email arrives" trigger | Polling loop in continuous mode |
+| Blob Storage connector | Azure SDK (`azure-storage-blob`) |
+| Condition actions | Python if/else logic |
+| For each loop | Python for loop |
+
+
+### 🌐 External Resources
+- [Azure AI Agents Documentation](https://learn.microsoft.com/azure/ai-services/agents/)
+- [Microsoft Graph API](https://learn.microsoft.com/graph/)
+- [Azure Document Intelligence](https://learn.microsoft.com/azure/ai-services/document-intelligence/)
+- [Azure Blob Storage SDK](https://learn.microsoft.com/python/api/azure-storage-blob/)
+
+---
+
+## 📝 License
+
+MIT
+
+## 🤝 Contributing
+
+For issues or improvements, please follow standard contribution guidelines.
+
+---
+
+**Built with Azure AI Agents** 🤖 | **Powered by Azure** ☁️
