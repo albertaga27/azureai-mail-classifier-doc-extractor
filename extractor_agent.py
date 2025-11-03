@@ -70,26 +70,37 @@ class DocumentExtractorAgent:
                     self.storage_connection_string
                 )
             elif self.storage_account_name:
+               
                 account_url = f"https://{self.storage_account_name}.blob.core.windows.net"
-                self.blob_service_client = BlobServiceClient(
+                credential = DefaultAzureCredential()
+                
+                # Test the credential by attempting to create client
+                test_client = BlobServiceClient(
                     account_url=account_url,
-                    credential=DefaultAzureCredential(
-                        exclude_environment_credential=True,
-                        exclude_managed_identity_credential=True
-                    )
+                    credential=credential
                 )
+                
+                # Verify connection works
+                test_client.get_account_information()
+                
+                # If successful, use this client
+                self.blob_service_client = test_client
+                auth_method = "Managed Identity (DefaultAzureCredential)"
+                print(f"✅ Blob Storage authenticated via: {auth_method}")
+                
             else:
                 raise ValueError("Missing Azure Storage configuration")
                 
         except Exception as e:
             raise ValueError(f"Failed to initialize Blob Storage client: {e}")
 
-    def extract_document(self, attachment: Dict[str, Any]) -> Dict[str, Any]:
+    def extract_document(self, attachment: Dict[str, Any], document_content: Optional[bytes] = None) -> Dict[str, Any]:
         """
         Extract markdown content from a document attachment.
         
         Args:
-            attachment: Attachment metadata dictionary with blob_path and blob_url
+            attachment: Attachment metadata dictionary with blob_path and/or blob_url
+            document_content: Optional document content as bytes (prioritized over URL)
             
         Returns:
             Extraction result dictionary with markdown content
@@ -100,14 +111,6 @@ class DocumentExtractorAgent:
             blob_url = attachment.get('blob_url')
             
             print(f"\n📄 Extracting document: {filename}")
-            
-            if not blob_url:
-                return {
-                    "filename": filename,
-                    "success": False,
-                    "error": "Missing blob URL",
-                    "markdown": None
-                }
             
             # Check if file type is supported
             if not self._is_supported_document(filename):
@@ -120,7 +123,23 @@ class DocumentExtractorAgent:
                 }
             
             # Analyze document using Document Intelligence
-            markdown_content = self._analyze_document_from_url(blob_url)
+            # Priority: document_content > download from blob_path > blob_url
+            if document_content:
+                markdown_content = self._analyze_document_from_bytes(document_content)
+            elif blob_path:
+                # Download from blob storage and analyze
+                document_content = self._download_from_blob(blob_path)
+                markdown_content = self._analyze_document_from_bytes(document_content)
+            elif blob_url:
+                # Fallback to URL (less preferred, may have access issues)
+                markdown_content = self._analyze_document_from_url(blob_url)
+            else:
+                return {
+                    "filename": filename,
+                    "success": False,
+                    "error": "No document source provided (content, blob_path, or blob_url)",
+                    "markdown": None
+                }
             
             print(f"   ✅ Extracted {len(markdown_content)} characters")
             
@@ -152,23 +171,48 @@ class DocumentExtractorAgent:
         filename_lower = filename.lower()
         return any(filename_lower.endswith(ext) for ext in supported_extensions)
 
-    def _analyze_document_from_url(self, document_url: str) -> str:
+    def _download_from_blob(self, blob_path: str) -> bytes:
         """
-        Analyze document from URL using Document Intelligence.
+        Download document content from blob storage.
         
         Args:
-            document_url: Public URL or SAS URL to the document
+            blob_path: Path to blob in container
+            
+        Returns:
+            Document content as bytes
+        """
+        try:
+            blob_client = self.blob_service_client.get_blob_client(
+                container=self.container_name,
+                blob=blob_path
+            )
+            
+            content = blob_client.download_blob().readall()
+            print(f"   📥 Downloaded {len(content)} bytes from blob storage")
+            return content
+            
+        except Exception as e:
+            raise Exception(f"Failed to download from blob storage: {e}")
+
+    def _analyze_document_from_bytes(self, document_content: bytes) -> str:
+        """
+        Analyze document from bytes using Document Intelligence.
+        
+        Args:
+            document_content: Document content as bytes
             
         Returns:
             Markdown content extracted from document
         """
         try:
+            # Create the analyze request with bytes source
+            analyze_request = AnalyzeDocumentRequest(bytes_source=document_content)
+            
             # Start document analysis with the layout model
-            # The layout model provides markdown output
             poller = self.doc_client.begin_analyze_document(
-                model_id="prebuilt-layout",
-                analyze_request=AnalyzeDocumentRequest(url_source=document_url),
-                output_content_format="markdown"  # Request markdown output
+                "prebuilt-layout",
+                analyze_request,
+                output_content_format="markdown"
             )
             
             # Wait for analysis to complete
@@ -212,12 +256,73 @@ class DocumentExtractorAgent:
         except Exception as e:
             raise Exception(f"Document analysis failed: {e}")
 
-    def extract_batch(self, attachments: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _analyze_document_from_url(self, document_url: str) -> str:
+        """
+        Analyze document from URL using Document Intelligence.
+        DEPRECATED: Use _analyze_document_from_bytes instead.
+        
+        Args:
+            document_url: Public URL or SAS URL to the document
+            
+        Returns:
+            Markdown content extracted from document
+        """
+        try:
+            # Create the analyze request with URL source
+            analyze_request = AnalyzeDocumentRequest(url_source=document_url)
+            
+            # Start document analysis with the layout model
+            poller = self.doc_client.begin_analyze_document(
+                "prebuilt-layout",
+                analyze_request,
+                output_content_format="markdown"
+            )
+            
+            # Wait for analysis to complete
+            result: AnalyzeResult = poller.result()
+            
+            # Extract markdown content
+            if hasattr(result, 'content') and result.content:
+                return result.content
+            
+            # Fallback: construct markdown from pages
+            markdown_parts = []
+            
+            if hasattr(result, 'pages') and result.pages:
+                for page_num, page in enumerate(result.pages, 1):
+                    markdown_parts.append(f"# Page {page_num}\n\n")
+                    
+                    if hasattr(page, 'lines') and page.lines:
+                        for line in page.lines:
+                            if hasattr(line, 'content'):
+                                markdown_parts.append(line.content + "\n")
+                        markdown_parts.append("\n")
+            
+            if hasattr(result, 'paragraphs') and result.paragraphs:
+                for para in result.paragraphs:
+                    if hasattr(para, 'content'):
+                        if hasattr(para, 'role') and para.role in ['title', 'sectionHeading']:
+                            markdown_parts.append(f"## {para.content}\n\n")
+                        else:
+                            markdown_parts.append(f"{para.content}\n\n")
+            
+            markdown_content = "".join(markdown_parts).strip()
+            
+            if not markdown_content:
+                return "Document analyzed but no text content was extracted."
+            
+            return markdown_content
+            
+        except Exception as e:
+            raise Exception(f"Document analysis failed: {e}")
+
+    def extract_batch(self, attachments: List[Dict[str, Any]], documents_content: Optional[List[bytes]] = None) -> List[Dict[str, Any]]:
         """
         Extract markdown from multiple attachments.
         
         Args:
             attachments: List of attachment metadata dictionaries
+            documents_content: Optional list of document contents as bytes (parallel to attachments)
             
         Returns:
             List of extraction results
@@ -226,8 +331,11 @@ class DocumentExtractorAgent:
         
         print(f"\n📚 Processing {len(attachments)} document(s)...")
         
-        for attachment in attachments:
-            result = self.extract_document(attachment)
+        for idx, attachment in enumerate(attachments):
+            # Get corresponding document content if provided
+            doc_content = documents_content[idx] if documents_content and idx < len(documents_content) else None
+            
+            result = self.extract_document(attachment, document_content=doc_content)
             results.append(result)
             
             # Small delay between requests to avoid rate limiting

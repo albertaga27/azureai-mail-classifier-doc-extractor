@@ -204,16 +204,29 @@ class EmailProcessorApp:
                 # Get email data from user input
                 email_data = self.create_local_email_data()
                 
-                # Initialize only the agents we need (not mail agent)
+                # Initialize agents and blob storage manager
                 from classifier_agent import ClassifierAgent
                 from extractor_agent import DocumentExtractorAgent
+                from orchestrator import BlobStorageManager
+                import json
                 
                 print("\n" + "=" * 80)
                 print("PROCESSING LOCAL EMAIL DATA")
                 print("=" * 80)
                 
+                # Initialize blob storage manager
+                try:
+                    blob_manager = BlobStorageManager()
+                    print("✅ Blob storage manager initialized")
+                except Exception as e:
+                    print(f"⚠️  Warning: Could not initialize blob storage: {e}")
+                    print("   Will save results locally only")
+                    blob_manager = None
+                
                 # Create results structure
                 start_time = datetime.now()
+                email_id = email_data["id"]
+                
                 results = {
                     "start_time": str(start_time),
                     "end_time": None,
@@ -226,13 +239,57 @@ class EmailProcessorApp:
                 }
                 
                 email_result = {
-                    "email_id": email_data["id"],
+                    "email_id": email_id,
                     "email_subject": email_data["subject"],
                     "email_from": email_data["from"],
                     "received_time": email_data["received_time"],
+                    "timestamp": datetime.now().isoformat(),
                     "classification": None,
                     "extractions": []
                 }
+                
+                # Upload attachments to blob storage
+                if blob_manager and email_data.get('attachments'):
+                    print("\n" + "-" * 80)
+                    print("UPLOADING ATTACHMENTS TO BLOB STORAGE")
+                    print("-" * 80)
+                    
+                    for attachment in email_data['attachments']:
+                        try:
+                            filename = attachment['filename']
+                            content = attachment['content_bytes']
+                            content_type = attachment['content_type']
+                            
+                            # Upload to blob storage in structured format
+                            blob_path = f"{email_id}/attachments/{filename}"
+                            blob_url = blob_manager._upload_blob(blob_path, content, content_type)
+                            
+                            # Update attachment metadata
+                            attachment['blob_path'] = blob_path
+                            attachment['blob_url'] = blob_url
+                            
+                            print(f"   ✅ Uploaded: {filename} ({len(content)} bytes)")
+                            
+                        except Exception as e:
+                            print(f"   ⚠️  Failed to upload {attachment['filename']}: {e}")
+                
+                # Save email metadata to blob storage
+                if blob_manager:
+                    try:
+                        email_metadata = {
+                            "id": email_id,
+                            "subject": email_data["subject"],
+                            "from": email_data["from"],
+                            "body": email_data["body"],
+                            "received_time": email_data["received_time"],
+                            "timestamp": datetime.now().isoformat(),
+                            "has_attachments": len(email_data.get('attachments', [])) > 0,
+                            "attachments": email_data.get('attachments', []),
+                            "mode": "local_file_processing"
+                        }
+                        blob_manager.save_email_metadata(email_id, email_metadata)
+                    except Exception as e:
+                        print(f"   ⚠️  Failed to save email metadata: {e}")
                 
                 # STEP 1: Classify the email
                 print("\n" + "-" * 80)
@@ -263,26 +320,27 @@ class EmailProcessorApp:
                     try:
                         extractor = DocumentExtractorAgent()
                         
-                        # For local files, we need to handle them differently
+                        # Prepare document content from attachments
+                        documents_content = []
                         for attachment in email_data['attachments']:
-                            # Use local file path
-                            if 'local_path' in attachment:
-                                # Create a file:// URL for Document Intelligence
-                                print(f"\n   📄 Processing: {attachment['filename']}")
-                                print(f"      Note: Local file processing")
-                                
-                                extraction_result = {
-                                    "filename": attachment['filename'],
-                                    "success": True,
-                                    "note": "Local file - extraction skipped in demo mode",
-                                    "local_path": attachment['local_path'],
-                                    "markdown": f"# {attachment['filename']}\n\nLocal file: {attachment['local_path']}\n\nDocument extraction requires Azure Document Intelligence with accessible blob storage or public URL."
-                                }
-                                
-                                email_result["extractions"].append(extraction_result)
-                                results["documents_extracted"] += 1
+                            if 'content_bytes' in attachment:
+                                documents_content.append(attachment['content_bytes'])
+                            else:
+                                documents_content.append(None)
                         
-                        print(f"\n✅ Document processing complete")
+                        # Extract using the batch method with content
+                        extractions = extractor.extract_batch(
+                            email_data['attachments'],
+                            documents_content=documents_content
+                        )
+                        
+                        email_result["extractions"] = extractions
+                        
+                        # Count successful extractions
+                        successful = sum(1 for e in extractions if e.get('success'))
+                        results["documents_extracted"] = successful
+                        
+                        print(f"\n✅ Document extraction complete: {successful}/{len(extractions)} successful")
                         
                     except Exception as e:
                         print(f"   ⚠️  Document extraction failed: {e}")
@@ -291,6 +349,7 @@ class EmailProcessorApp:
                     print("\n⏭️  Skipping document extraction")
                 
                 # Add result
+                email_result["processed_at"] = datetime.now().isoformat()
                 results["results"].append(email_result)
                 
                 # Calculate duration
@@ -299,22 +358,30 @@ class EmailProcessorApp:
                 results["end_time"] = str(end_time)
                 results["duration_seconds"] = round(duration, 2)
                 
+                # Save processing result to blob storage
+                if blob_manager:
+                    try:
+                        blob_manager.save_processing_result(email_id, email_result)
+                        print(f"\n💾 Processing result saved to blob storage: {email_id}/output/")
+                    except Exception as e:
+                        print(f"   ⚠️  Failed to save processing result to blob: {e}")
+                
                 # Summary
                 print("\n" + "=" * 80)
                 print("LOCAL PROCESSING SUMMARY")
                 print("=" * 80)
+                print(f"Email ID: {email_id}")
                 print(f"Duration: {results['duration_seconds']} seconds")
-                print(f"Classification: {email_result['classification']['category']}")
-                print(f"Confidence: {email_result['classification']['confidence']}%")
-                print(f"Documents processed: {len(email_result['extractions'])}")
+                print(f"Classification: {email_result['classification'].get('category', 'N/A')}")
+                print(f"Confidence: {email_result['classification'].get('confidence', 0)}%")
+                print(f"Documents extracted: {results['documents_extracted']}/{len(email_data.get('attachments', []))}")
                 print("=" * 80)
                 
-                # Save results if requested
+                # Save results to local file if requested
                 if save_results:
                     output_dir = "results"
                     os.makedirs(output_dir, exist_ok=True)
                     
-                    import json
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     filename = f"local_processing_{timestamp}.json"
                     filepath = os.path.join(output_dir, filename)
@@ -322,9 +389,14 @@ class EmailProcessorApp:
                     with open(filepath, 'w', encoding='utf-8') as f:
                         json.dump(results, f, indent=2, ensure_ascii=False)
                     
-                    print(f"\n💾 Results saved to: {filepath}")
+                    print(f"\n💾 Local backup saved to: {filepath}")
                 
                 print("\n✅ Local processing complete!")
+                print(f"   📁 Blob storage folder: {email_id}/")
+                print(f"   📧 Email metadata: {email_id}/email_metadata.json")
+                print(f"   📎 Attachments: {email_id}/attachments/")
+                print(f"   📊 Results: {email_id}/output/processing_result.json")
+                
                 return results
             
             else:

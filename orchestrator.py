@@ -9,6 +9,9 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 
+from azure.storage.blob import BlobServiceClient, ContentSettings
+from azure.identity import DefaultAzureCredential
+
 from mail_agent import MailAgent
 from classifier_agent import ClassifierAgent
 from extractor_agent import DocumentExtractorAgent
@@ -17,21 +20,182 @@ from extractor_agent import DocumentExtractorAgent
 load_dotenv()
 
 
+class BlobStorageManager:
+    """
+    Manages blob storage operations with a folder-per-email structure.
+    Structure: {email_id}/
+                  - email_metadata.json
+                  - attachments/
+                      - file1.pdf
+                      - file2.txt
+                  - output/
+                      - processing_result.json
+    """
+
+    def __init__(self):
+        """Initialize Blob Storage client."""
+        self.storage_connection_string = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
+        self.storage_account_name = os.getenv("AZURE_STORAGE_ACCOUNT_NAME")
+        self.storage_account_key = os.getenv("AZURE_STORAGE_ACCOUNT_KEY")
+        self.container_name = os.getenv("AZURE_STORAGE_CONTAINER_NAME", "email-attachments")
+        self.auth_method = None
+        
+        # Initialize blob service client
+        self._initialize_blob_client()
+
+    def _initialize_blob_client(self):
+        """
+        Initialize Azure Blob Storage client.
+        Authentication priority:
+        1. Managed Identity (DefaultAzureCredential) - Most secure
+        2. Connection String - For development
+        3. Account Key - Legacy fallback
+        """
+        self.blob_service_client = None
+        
+        try:
+            # Priority 1: Try Managed Identity first (best practice for Azure)
+            if self.storage_account_name and not self.storage_connection_string:
+                try:
+                    account_url = f"https://{self.storage_account_name}.blob.core.windows.net"
+                    credential = DefaultAzureCredential()
+                    
+                    test_client = BlobServiceClient(
+                        account_url=account_url,
+                        credential=credential
+                    )
+                    
+                    # Verify connection works
+                    test_client.get_account_information()
+                    
+                    self.blob_service_client = test_client
+                    self.auth_method = "Managed Identity (DefaultAzureCredential)"
+                    print(f"✅ Blob Storage authenticated via: {self.auth_method}")
+                    
+                except Exception as e:
+                    print(f"ℹ️  Managed Identity not available: {e}")
+                    self.blob_service_client = None
+            
+            # Priority 2: Connection String
+            if self.blob_service_client is None and self.storage_connection_string:
+                try:
+                    self.blob_service_client = BlobServiceClient.from_connection_string(
+                        self.storage_connection_string
+                    )
+                    self.blob_service_client.get_account_information()
+                    self.auth_method = "Connection String"
+                    print(f"✅ Blob Storage authenticated via: {self.auth_method}")
+                except Exception as e:
+                    print(f"⚠️  Connection String authentication failed: {e}")
+                    self.blob_service_client = None
+            
+            # Priority 3: Account Key
+            if self.blob_service_client is None and self.storage_account_name and self.storage_account_key:
+                try:
+                    account_url = f"https://{self.storage_account_name}.blob.core.windows.net"
+                    self.blob_service_client = BlobServiceClient(
+                        account_url=account_url,
+                        credential=self.storage_account_key
+                    )
+                    self.blob_service_client.get_account_information()
+                    self.auth_method = "Account Key"
+                    print(f"✅ Blob Storage authenticated via: {self.auth_method}")
+                except Exception as e:
+                    print(f"❌ Account Key authentication failed: {e}")
+                    raise ValueError(f"Failed to authenticate with Account Key: {e}")
+            
+            if self.blob_service_client is None:
+                raise ValueError(
+                    "Failed to initialize Blob Storage client. "
+                    "Please configure one of: "
+                    "1. Managed Identity (recommended for Azure deployments), "
+                    "2. AZURE_STORAGE_CONNECTION_STRING, "
+                    "3. AZURE_STORAGE_ACCOUNT_NAME + AZURE_STORAGE_ACCOUNT_KEY"
+                )
+            
+            # Create container if it doesn't exist
+            try:
+                self.blob_service_client.create_container(self.container_name)
+                print(f"📦 Created blob container: {self.container_name}")
+            except Exception:
+                pass  # Container already exists
+                
+        except Exception as e:
+            raise ValueError(f"Failed to initialize Blob Storage client: {e}")
+
+    def save_email_metadata(self, email_id: str, email_data: Dict[str, Any]):
+        """
+        Save email metadata to blob storage.
+        
+        Args:
+            email_id: Email identifier
+            email_data: Email data dictionary
+        """
+        try:
+            metadata_path = f"{email_id}/email_metadata.json"
+            metadata_json = json.dumps(email_data, indent=2, ensure_ascii=False)
+            self._upload_blob(metadata_path, metadata_json.encode('utf-8'), 'application/json')
+            print(f"   💾 Saved email metadata: {metadata_path}")
+        except Exception as e:
+            print(f"   ⚠️  Failed to save email metadata: {e}")
+
+    def save_processing_result(self, email_id: str, result: Dict[str, Any]):
+        """
+        Save processing result to output folder.
+        
+        Args:
+            email_id: Email identifier
+            result: Processing result dictionary
+        """
+        try:
+            output_path = f"{email_id}/output/processing_result.json"
+            result_json = json.dumps(result, indent=2, ensure_ascii=False)
+            self._upload_blob(output_path, result_json.encode('utf-8'), 'application/json')
+            print(f"   💾 Saved processing result: {output_path}")
+        except Exception as e:
+            print(f"   ⚠️  Failed to save processing result: {e}")
+
+    def _upload_blob(self, blob_path: str, content: bytes, content_type: str) -> str:
+        """Upload content to blob storage."""
+        try:
+            blob_client = self.blob_service_client.get_blob_client(
+                container=self.container_name,
+                blob=blob_path
+            )
+            
+            content_settings = ContentSettings(content_type=content_type)
+            
+            blob_client.upload_blob(
+                content,
+                overwrite=True,
+                content_settings=content_settings
+            )
+            
+            return blob_client.url
+        except Exception as e:
+            raise Exception(f"Failed to upload blob: {e}")
+
+
 class MailDocumentOrchestrator:
     """
     Orchestrator that coordinates the sequential execution of three agents:
     1. Mail Agent - Fetches emails and attachments from Office 365
     2. Classifier Agent - Classifies emails into categories
     3. Document Extractor Agent - Extracts markdown from attachments
+    
+    Uses structured blob storage: {email_id}/email_metadata.json, attachments/, output/
     """
 
     def __init__(self):
-        """Initialize the orchestrator with all three agents."""
+        """Initialize the orchestrator with all three agents and blob storage manager."""
         print("=" * 80)
         print("MAIL DOCUMENT CLASSIFIER - MULTI-AGENT ORCHESTRATOR")
         print("=" * 80)
         
         try:
+            # Initialize blob storage manager
+            self.blob_manager = BlobStorageManager()
+            
             # Initialize agents
             self.mail_agent = MailAgent()
             self.classifier_agent = ClassifierAgent()
@@ -148,6 +312,7 @@ class MailDocumentOrchestrator:
     ) -> Dict[str, Any]:
         """
         Process a single email through all agent stages.
+        Saves email metadata and processing results to blob storage.
         
         Args:
             email: Email data from Mail Agent
@@ -165,11 +330,30 @@ class MailDocumentOrchestrator:
         print(f"From: {email.get('from', 'Unknown')}")
         print(f"Attachments: {len(email.get('attachments', []))}")
         
+        email_id = email.get("id")
+        
+        # Save email metadata to blob storage
+        try:
+            email_metadata = {
+                "id": email_id,
+                "subject": email.get("subject"),
+                "from": email.get("from"),
+                "body": email.get("body"),
+                "received_time": email.get("received_time"),
+                "has_attachments": email.get("has_attachments"),
+                "attachments": email.get("attachments", []),
+                "timestamp": datetime.now().isoformat()
+            }
+            self.blob_manager.save_email_metadata(email_id, email_metadata)
+        except Exception as e:
+            print(f"   ⚠️  Failed to save email metadata: {e}")
+        
         email_result = {
-            "email_id": email.get("id"),
+            "email_id": email_id,
             "email_subject": email.get("subject"),
             "email_from": email.get("from"),
             "received_time": email.get("received_time"),
+            "timestamp": datetime.now().isoformat(),
             "classification": None,
             "extractions": []
         }
@@ -210,6 +394,13 @@ class MailDocumentOrchestrator:
         else:
             print("\n⏭️  Skipping document extraction (no attachments or disabled)")
         
+        # Save processing result to blob storage
+        try:
+            email_result["processed_at"] = datetime.now().isoformat()
+            self.blob_manager.save_processing_result(email_id, email_result)
+        except Exception as e:
+            print(f"   ⚠️  Failed to save processing result: {e}")
+        
         return email_result
 
     def _print_summary(self, results: Dict[str, Any]):
@@ -238,7 +429,8 @@ class MailDocumentOrchestrator:
 
     def save_results(self, results: Dict[str, Any], output_dir: str = "results") -> str:
         """
-        Save processing results to JSON file.
+        Save processing results to JSON file (local backup).
+        Note: Results are also saved to blob storage in structured format per email.
         
         Args:
             results: Processing results dictionary
@@ -257,11 +449,12 @@ class MailDocumentOrchestrator:
             with open(filepath, 'w', encoding='utf-8') as f:
                 json.dump(results, f, indent=2, ensure_ascii=False)
             
-            print(f"\n💾 Results saved to: {filepath}")
+            print(f"\n💾 Local results backup saved to: {filepath}")
+            print(f"   (Individual results also saved to blob storage in structured format)")
             return filepath
             
         except Exception as e:
-            print(f"⚠️  Failed to save results: {e}")
+            print(f"⚠️  Failed to save local results backup: {e}")
             return None
 
     def save_extractions(self, results: Dict[str, Any], output_dir: str = "extracted_documents"):

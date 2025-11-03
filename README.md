@@ -110,6 +110,8 @@ OFFICE365_USER_EMAIL="user@yourdomain.com"
 
 # Azure Storage
 AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;AccountName=..."
+# or just the name to use Azure Managed Identity (comment the connection string one in this case)
+AZURE_STORAGE_ACCOUNT_NAME="youraccountname"
 AZURE_STORAGE_CONTAINER_NAME="email-attachments"
 
 # Azure Document Intelligence
@@ -208,81 +210,27 @@ Options:
   --no-save             Don't save results to files
 ```
 
-## 📊 Output
-
-### Processing Results
-
-Results are saved to `results/email_processing_TIMESTAMP.json`:
-
-```json
-{
-  "start_time": "2025-10-24 10:30:00",
-  "end_time": "2025-10-24 10:32:15",
-  "duration_seconds": 135.2,
-  "emails_processed": 5,
-  "emails_classified": 5,
-  "documents_extracted": 8,
-  "results": [
-    {
-      "email_id": "AAMkAGU0...",
-      "email_subject": "Invoice #12345",
-      "email_from": "accounting@example.com",
-      "classification": {
-        "category": "Invoice",
-        "confidence": 95,
-        "reasoning": "Email contains invoice number and payment terms",
-        "keywords": ["invoice", "payment", "due"]
-      },
-      "extractions": [
-        {
-          "filename": "invoice_12345.pdf",
-          "success": true,
-          "character_count": 2543,
-          "markdown": "# Invoice #12345\n\n..."
-        }
-      ]
-    }
-  ]
-}
-```
-
-### Extracted Documents
-
-Markdown files are saved to `extracted_documents/`:
+## 📊 Output and formats
 
 ```
-extracted_documents/
-├── invoice_12345.md
-├── contract_draft.md
-└── quarterly_report.md
+container/
+  email_20241103_120000_abc123/
+    email_metadata.json          # Email details (from, subject, body, timestamp)
+    attachments/                 # Original attachments
+      document1.pdf
+      statement.xlsx
+      report.docx
+    output/                      # Processing results
+      processing_result.json     # Classification and extraction results
+  
+  email_20241103_121500_def456/
+    email_metadata.json
+    attachments/
+      ...
+    output/
+      processing_result.json
 ```
 
-## 🧪 Testing Individual Components
-
-### Test Mail Agent
-
-```bash
-cd <project_folder>
-python mail_agent.py
-```
-
-### Test Classifier Agent
-
-```bash
-python classifier_agent.py
-```
-
-### Test Extractor Agent
-
-```bash
-python extractor_agent.py
-```
-
-### Test Orchestrator
-
-```bash
-python orchestrator.py
-```
 
 ## 🎯 Customization
 
@@ -330,6 +278,38 @@ mail-doc-classifier/
 └── extracted_documents/              # Extracted markdown files (created automatically)
     └── *.md
 ```
+
+## Streamlit Application - Mail Document Classifier
+
+This is a web-based interface for the Mail Document Classifier Multi-Agent System. It provides an intuitive UI for simulating email sending with attachments and viewing processed results.
+
+### 📨 New Email Page
+- **Send simulated emails** with attachments
+- **Input fields:**
+  - From: Sender email address
+  - Subject: Email subject line
+  - Body: Email content (text area)
+  - Attachments: Multi-file upload component
+- **Process immediately**: Option to process email right after sending
+- **Real-time feedback**: View processing results instantly
+
+### 📊 Dashboard
+- **Email listing table** with all processed emails
+- **Summary metrics:**
+  - Total emails
+  - Processed count
+  - Pending count
+  - Total attachments
+- **Category breakdown**: Visual distribution of email categories
+- **Filtering**: Filter by status (All/Processed/Pending)
+- **Expandable email details**: View full email content and results
+- **Manual processing**: Process pending emails on-demand
+
+### ⚙️ Settings
+- **Configuration overview**: View Azure and Microsoft Graph settings
+- **About section**: Information about the multi-agent system
+
+
 
 ## 🐛 Troubleshooting
 

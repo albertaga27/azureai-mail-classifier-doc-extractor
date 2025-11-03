@@ -211,6 +211,7 @@ class MailAgent:
     async def _process_attachments(self, email_id: str, email_subject: str) -> List[Dict[str, Any]]:
         """
         Retrieve and save email attachments to Azure Blob Storage.
+        Uses structured folder: {email_id}/attachments/{filename}
         
         Args:
             email_id: Email message ID
@@ -229,7 +230,6 @@ class MailAgent:
                 return []
             
             attachment_list = []
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             
             for idx, attachment in enumerate(attachments_response.value):
                 try:
@@ -240,8 +240,9 @@ class MailAgent:
                     # Get attachment content
                     content_bytes = base64.b64decode(attachment.content_bytes)
                     
-                    # Create blob path: email_id/timestamp_filename
-                    blob_path = f"{email_id}/{timestamp}_{filename}"
+                    # Create blob path: email_id/attachments/filename
+                    # Use structured folder format to match Streamlit app
+                    blob_path = f"{email_id}/attachments/{filename}"
                     
                     # Upload to blob storage
                     blob_url = self._upload_to_blob(blob_path, content_bytes, content_type)
@@ -276,7 +277,7 @@ class MailAgent:
             content_type: MIME type
             
         Returns:
-            Blob URL
+            Blob URL (without SAS token)
         """
         try:
             blob_client = self.blob_service_client.get_blob_client(
