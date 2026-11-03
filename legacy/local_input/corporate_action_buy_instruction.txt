@@ -1,0 +1,162 @@
+SYNTHETIC FIXTURE - fictional parties, contacts and account identifiers; not real records.
+
+================================================================================
+CORPORATE ACTION NOTICE - MANDATORY TENDER OFFER
+================================================================================
+
+Client Account: DEMO-ACCOUNT-001
+Account Holder: SYNTHETIC PORTFOLIO TRUST A
+Date: October 27, 2025
+Reference: CA-2025-10-TKO-001
+
+--------------------------------------------------------------------------------
+SUBJECT: Mandatory Tender Offer - Synthetic Technology Issuer (DEMO-TKO)
+--------------------------------------------------------------------------------
+
+Dear Valued Client,
+
+This notice concerns a MANDATORY corporate action requiring your immediate 
+attention regarding your holdings in Synthetic Technology Issuer (DEMO-TKO).
+
+CORPORATE ACTION DETAILS:
+========================
+
+Action Type:           MANDATORY TENDER OFFER
+Security:              Synthetic Technology Issuer Common Stock
+CUSIP:                 DEMO-CUSIP-TKO
+Exchange:              NASDAQ
+Current Holdings:      2,500 shares
+
+Acquiring Company:     Synthetic Acquirer Ltd (DEMO-ACQUIRER)
+Offer Price:           $127.50 per share (Cash)
+Premium to Market:     22.5% above current market price
+
+INSTRUCTION DEADLINE:  November 10, 2025, 5:00 PM EST
+Settlement Date:       November 24, 2025
+
+REQUIRED ACTION:
+================
+
+You are REQUIRED to submit your instruction by the deadline. Please select ONE 
+of the following options:
+
+Option 1: TENDER - Accept the offer and sell your shares at $127.50 per share
+   Expected Proceeds: $318,750.00 (before fees and taxes)
+   
+Option 2: RETAIN - Decline the offer and maintain your position
+   Note: If acquisition completes, shares will be delisted and may have 
+   reduced liquidity
+
+RECOMMENDED ACTION:
+===================
+
+Based on current market conditions and the premium offered, our investment 
+advisory team recommends Option 1 (TENDER) for the following reasons:
+
+1. Offer price represents 22.5% premium over current market price ($104.08)
+2. High likelihood of acquisition completion (regulatory approval obtained)
+3. Expected illiquidity post-acquisition
+4. Favorable tax treatment for long-term capital gains
+
+ESTIMATED FINANCIAL IMPACT:
+===========================
+
+Tender Option:
+- Gross Proceeds:          $318,750.00
+- Transaction Fee:         $95.62
+- Net Proceeds:            $318,654.38
+- Estimated Capital Gain:  $127,150.00 (based on cost basis $76,600)
+- Estimated Tax (20% LT):  $25,430.00
+
+Retain Option:
+- Position Value:          $260,200.00 (at current market price)
+- Post-Acquisition Risk:   High liquidity risk
+- Potential Downside:      15-30% estimated decline in value
+
+HOW TO RESPOND:
+===============
+
+To submit your instruction, please use ONE of the following methods:
+
+1. ONLINE PORTAL (Recommended):
+   - Login to: https://portal.bank.synthetic.invalid
+   - Navigate to: Corporate Actions > Pending Actions
+   - Reference Number: CA-2025-10-TKO-001
+   - Submit instruction electronically
+
+2. EMAIL:
+   - Reply to: corporateactions@bank.synthetic.invalid
+   - Subject: CA-2025-10-TKO-001 - [YOUR CHOICE: TENDER or RETAIN]
+   - Include: Account number and signed authorization
+
+3. PHONE:
+   - Call: not provided (synthetic fixture)
+   - Ask for: Corporate Actions Desk
+   - Reference: CA-2025-10-TKO-001
+
+IMPORTANT NOTES:
+================
+
+⚠️  NO RESPONSE = DEFAULT ACTION: If no instruction is received by the 
+    deadline, we will default to TENDER per regulatory requirements.
+
+⚠️  FRACTIONAL SHARES: Any fractional shares will be automatically tendered 
+    and proceeds paid in cash.
+
+⚠️  TAX IMPLICATIONS: Please consult your tax advisor regarding the tax 
+    implications of this transaction.
+
+⚠️  IRREVOCABLE: Once submitted, instructions are generally irrevocable unless 
+    the offer is modified or withdrawn.
+
+ADDITIONAL INFORMATION:
+=======================
+
+For detailed information about this corporate action, please review:
+
+1. Offer Documents: Available on our secure portal
+2. SEC Filings: Schedule 14D-9 filed October 15, 2025
+3. Financial Analysis: Research report available upon request
+
+QUESTIONS?
+==========
+
+If you have any questions or need assistance with your decision, please contact:
+
+Corporate Actions Desk:    not provided (synthetic fixture)
+Email:                     corporateactions@bank.synthetic.invalid
+Hours:                     Monday-Friday, 8:00 AM - 8:00 PM EST
+
+Your Relationship Manager: Synthetic Relationship Manager
+Direct Line:               not provided (synthetic fixture)
+Email:                     reviewer@bank.synthetic.invalid
+
+--------------------------------------------------------------------------------
+
+We appreciate your prompt attention to this matter. Please submit your 
+instruction by November 10, 2025, to ensure proper processing.
+
+Sincerely,
+
+Corporate Actions Department
+Synthetic Demo Bank
+Securities Division
+
+--------------------------------------------------------------------------------
+REGULATORY DISCLAIMERS:
+--------------------------------------------------------------------------------
+
+This communication is for informational purposes only and does not constitute 
+investment advice. The recommendation provided is based on general market 
+conditions and may not be suitable for all investors. Please consult with your 
+financial advisor and tax professional before making any investment decisions.
+
+Securities and advisory services offered through Synthetic Demo Bank, Member 
+FINRA/SIPC. Investment products are not FDIC insured, are not bank guaranteed, 
+and may lose value.
+
+Synthetic Demo Bank
+1 Synthetic Street, Example City
+bank.synthetic.invalid
+
+CA-2025-10-TKO-001 | Page 1 of 1

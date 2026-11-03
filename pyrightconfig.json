@@ -1,0 +1,8 @@
+{
+  "include": ["src/backend"],
+  "exclude": ["**/.venv", "**/__pycache__"],
+  "venvPath": "src/backend",
+  "venv": ".venv",
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic"
+}

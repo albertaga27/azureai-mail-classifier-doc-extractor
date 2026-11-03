@@ -1,0 +1,15 @@
+From: Synthetic Owner <owner@synthetic.invalid>
+To: Email Intake Pilot <claims@synthetic.invalid>
+Date: Thu, 15 Jan 2026 13:00:00 +0000
+Message-ID: <motor-theft-001@synthetic.invalid>
+Subject: Synthetic OD Theft notification
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a synthetic body-only notification.
+case_type: OD Theft
+policy_reference: DEMO-MOTOR-200
+claimant_name: Synthetic Owner
+vehicle_registration: DEMO 456
+loss_date: 2026-01-15
+loss_description: Synthetic theft from a locked parking area

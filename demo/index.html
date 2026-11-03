@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A business-focused FNOL walkthrough: shared-mailbox intake, preserved evidence, human review and traceable handoff, with Azure services explained at each step.">
+  <meta name="color-scheme" content="dark">
+  <title>FNOL / A case that remembers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310161c'/%3E%3Cpath d='M18 45V19h29M18 31h22' fill='none' stroke='%238be0c4' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="story.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#walkthrough">Skip to walkthrough</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5m-9 5v9M7 5l10 5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 1 1 0-10 6 6 0 0 1 11-2 6 6 0 0 1 0 12Z"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-workflow" viewBox="0 0 24 24"><rect x="2" y="2" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M6 8v9h9m0-4 4 4-4 4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-8 11-8 11S4 16 4 11V5Z"/><path d="m8 11 3 3 5-6"/></symbol>
+    <symbol id="i-conflict" viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01M10 3 1 19h22L14 3Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></symbol>
+  </svg>
+
+  <div class="page-shell">
+    <header class="masthead">
+      <a class="brand" href="#top" aria-label="FNOL intake studio home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>FNOL<span class="brand-divider">/</span><span class="brand-sub">INTAKE STUDIO</span></span>
+      </a>
+      <span class="edition"><span class="status-dot"></span> INTERACTIVE PRODUCT FILM <span class="edition-number">001</span></span>
+      <div class="header-actions">
+        <button class="text-button motion-button" id="motion-button" aria-pressed="false" title="Reduce decorative motion">Reduce motion</button>
+        <button class="outline-button" id="overview-button"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Solution objectives</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span class="tiny-line"></span> FIRST NOTICE. LASTING CONTEXT.</p>
+          <h1 id="page-title">A case that <span>remembers.</span></h1>
+          <p class="intro-copy">From first notice to a prepared case. Evidence, continuity and human control at every step.</p>
+        </div>
+        <div class="intro-aside">
+          <span class="pill"><span class="status-dot"></span> ILLUSTRATIVE WALKTHROUGH</span>
+          <p>A business journey using synthetic data.<br>Not a live system. No mailbox or Azure connections.</p>
+        </div>
+      </section>
+
+      <section class="cinema" id="walkthrough" aria-label="Interactive FNOL walkthrough">
+        <div class="cinema-toolbar">
+          <div class="workspace"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><span>FIRST NOTICE TO CASE HANDOFF</span></div>
+          <div class="toolbar-right"><span class="live-label">SCRIPTED DEMO</span><span class="toolbar-separator"></span><span id="chapter-count">CHAPTER 01 / 08</span></div>
+        </div>
+
+        <div class="cinema-content">
+          <div class="stage" id="stage">
+            <div class="scene-heading">
+              <p class="scene-eyebrow"><span id="scene-number">01</span><span class="scene-slash">/</span><span id="scene-category">FROM INBOX TO ACTIONABLE CASE</span></p>
+              <h2 id="scene-title" tabindex="-1">Every notification deserves a clear next step.</h2>
+              <p id="scene-description">Turn incoming email into a traceable case, without losing the original context.</p>
+            </div>
+            <div id="scene-content" class="scene-content"></div>
+            <div class="scene-footnote"><span class="footnote-marker"></span><span id="scene-footnote">The film follows an illustrative OD Repair notification. No live mailbox is connected.</span></div>
+          </div>
+
+          <aside class="case-ledger" aria-label="Illustrative case record">
+            <div class="ledger-heading"><span class="eyebrow">THE CASE RECORD</span><svg class="icon"><use href="#i-shield"></use></svg></div>
+            <div class="case-identity">
+              <div class="case-avatar"><svg class="icon"><use href="#i-file"></use></svg></div>
+              <div><p class="case-name" id="ledger-case-name">Awaiting first notice</p><p class="case-id" id="ledger-case-id">No case created yet</p></div>
+            </div>
+            <div class="record-status" id="record-status" data-status="idle"><span class="status-dot"></span><span id="ledger-status">Not started</span></div>
+            <dl class="record-metrics">
+              <div><dt>Case revision</dt><dd id="ledger-version">&mdash;</dd></div>
+              <div><dt>Information set</dt><dd id="ledger-evidence">&mdash;</dd></div>
+              <div><dt>Review cycle</dt><dd id="ledger-session">&mdash;</dd></div>
+            </dl>
+            <div class="ledger-divider"></div>
+            <div class="ledger-subheading"><span class="eyebrow">CASE JOURNEY</span><span id="history-count">00</span></div>
+            <ol class="session-history" id="session-history"><li class="history-empty">Every assessment leaves a record.</li></ol>
+            <div class="ledger-guarantee"><svg class="icon"><use href="#i-shield"></use></svg><p><strong>A handoff, not a claim.</strong><br>Nothing is registered. Nothing is sent to a customer.</p></div>
+          </aside>
+        </div>
+
+        <div class="player">
+          <div class="player-main">
+            <button class="play-button" id="play-button" aria-label="Play walkthrough"><svg class="icon"><use href="#i-play"></use></svg><span>Play film</span></button>
+            <div class="transport">
+              <button class="icon-button" id="previous-button" aria-label="Previous chapter"><svg class="icon"><use href="#i-back"></use></svg></button>
+              <button class="icon-button" id="next-button" aria-label="Next chapter"><svg class="icon"><use href="#i-arrow"></use></svg></button>
+            </div>
+            <div class="playback-progress">
+              <label class="sr-only" for="chapter-slider">Walkthrough chapter</label>
+              <input id="chapter-slider" type="range" min="0" max="7" value="0" step="1" aria-valuetext="Chapter 1: First notice">
+              <div class="progress-labels"><span id="playback-label">Ready when you are</span><span id="playback-position">01 &mdash; 08</span></div>
+            </div>
+            <button class="icon-button replay-button" id="restart-button" aria-label="Restart walkthrough"><svg class="icon"><use href="#i-reset"></use></svg></button>
+          </div>
+        </div>
+        <section class="resource-panel" aria-labelledby="resource-title">
+          <div class="resource-panel-header">
+            <div><p class="eyebrow">AZURE, IN CONTEXT</p><h3 id="resource-title">Behind this step</h3></div>
+            <span class="resource-step" id="resource-step">01 / First notice</span>
+          </div>
+          <p class="resource-disclaimer">Supporting services and capabilities in the proposed architecture. This film does not call them.</p>
+          <div class="resource-grid" id="resource-list"></div>
+          <details class="architecture-note">
+            <summary>Case memory, workflow recovery and safeguards</summary>
+            <p>Cosmos DB stores business cases, evidence links and decisions. Durable Functions coordinates waits, retries and recovery; its runtime history uses a separate Azure Storage account, not Cosmos DB.</p>
+            <p>Entra identity and private access protect the proposed deployment. Malware scanning and quarantine must be enabled and verified before real mailbox intake. Application Insights supports operational monitoring; it is not the document store. No cloud deployment is represented by this film.</p>
+          </details>
+        </section>
+      </section>
+
+      <nav class="chapter-nav" id="chapter-nav" aria-label="Walkthrough chapters"></nav>
+
+      <section class="boundary-strip" aria-label="Solution objectives">
+        <div><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><p><strong>Less manual re-entry</strong><span>Propose structured facts from the original evidence.</span></p></div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-person"></use></svg><p><strong>Accountable human decisions</strong><span>Missing or conflicting information stays visible.</span></p></div>
+        <div><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><p><strong>Continuity across every update</strong><span>Replies continue the case instead of replacing its history.</span></p></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>FNOL INTAKE PROTOTYPE <span class="footer-dot">/</span> A STORY TOLD WITH SYNTHETIC DATA</span>
+      <div><span class="keyboard-hint"><kbd>&larr;</kbd><kbd>&rarr;</kbd> chapters <kbd>space</kbd> play / pause</span><a href="../infra/README.md">Scope &amp; architecture <span aria-hidden="true">&#8599;</span></a></div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="overview-dialog" class="overview-dialog" aria-labelledby="overview-title">
+    <div class="dialog-header"><div><p class="eyebrow">THE SOLUTION OBJECTIVES</p><h2 id="overview-title">Less chasing. More case clarity.</h2></div><button class="icon-button" id="close-overview" aria-label="Close solution objectives"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <p class="dialog-copy">Help a claims handler move from an incoming notification to a well-prepared case, while keeping evidence and decisions connected throughout the process.</p>
+    <div class="objective-grid">
+      <article><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><h3>Reduce repeated data entry</h3><p>Propose structured information from the notification and supporting documents.</p></article>
+      <article><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><h3>Make facts traceable</h3><p>Retain original evidence and show the source behind each proposed field.</p></article>
+      <article><svg class="icon" aria-hidden="true"><use href="#i-person"></use></svg><h3>Keep people accountable</h3><p>Route uncertainty to review and preserve the handler's decision and reason.</p></article>
+      <article><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg><h3>Keep the case connected</h3><p>Bring replies back into the same case and reassess readiness when information changes.</p></article>
+    </div>
+    <p class="overview-scope"><strong>The prototype boundary</strong>One shared mailbox; OD Repair and OD Theft plus Unknown/review; structured fields and supporting evidence; human review; a versioned case handoff and a same-case follow-up loop.</p>
+    <p class="dialog-copy">This is an illustrative OD Repair story, not a live system. Policy/customer verification, automatic customer outreach, claim registration and customer-system actions are not automated here. Rules require business agreement before production use.</p>
+    <a class="secondary-button" href="../Architecture/email-intake-target-architecture.png">View the solution architecture <span aria-hidden="true">&#8599;</span></a>
+  </dialog>
+
+  <noscript><div class="noscript-note">JavaScript is required for the interactive film. See the <a href="../Architecture/email-intake-target-architecture.svg">solution diagram</a> and <a href="../infra/README.md">scope and safeguards</a> for the architecture and its boundaries.</div></noscript>
+</body>
+</html>

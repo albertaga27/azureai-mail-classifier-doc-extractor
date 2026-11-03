@@ -1,0 +1,25 @@
+From: Synthetic Driver <driver@synthetic.invalid>
+To: Email Intake Pilot <claims@synthetic.invalid>
+Date: Thu, 15 Jan 2026 12:00:00 +0000
+Message-ID: <motor-repair-001@synthetic.invalid>
+Subject: Synthetic OD Repair notification
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="email-intake-demo-repair"
+
+--email-intake-demo-repair
+Content-Type: text/plain; charset=utf-8
+
+This is a synthetic training notification. Please read the attached loss report.
+
+--email-intake-demo-repair
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="loss-report.txt"
+
+case_type: OD Repair
+policy_reference: DEMO-MOTOR-100
+claimant_name: Synthetic Driver
+vehicle_registration: DEMO 123
+loss_date: 2026-01-15
+loss_description: Synthetic damage to the front bumper
+
+--email-intake-demo-repair--

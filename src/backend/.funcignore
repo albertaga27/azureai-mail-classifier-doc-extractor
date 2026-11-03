@@ -1,0 +1,11 @@
+.venv/
+.env
+.env.*
+.azure/
+.email-intake-data/
+local.settings.json
+__pycache__/
+.pytest_cache/
+.python_packages/
+requirements-dev.txt
+README.md

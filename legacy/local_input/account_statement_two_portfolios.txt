@@ -1,0 +1,333 @@
+SYNTHETIC FIXTURE - fictional parties, contacts and account identifiers; not real records.
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        SYNTHETIC DEMO BANK                                   ║
+║                       QUARTERLY ACCOUNT STATEMENT                            ║
+║                          October 1 - October 31, 2025                        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+ACCOUNT HOLDER INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Account Name:           SYNTHETIC PORTFOLIO TRUST A
+Account Number:         DEMO-ACCOUNT-001
+Account Type:           Individual Brokerage Account - Taxable
+Tax Status:             U.S. Taxable
+Statement Period:       October 1, 2025 - October 31, 2025
+Statement Date:         November 5, 2025
+
+Primary Account Holder: Synthetic Account Holder
+Mailing Address:        1 Synthetic Street
+                       Example City, Example Region
+Email:                 holder@synthetic.invalid
+Phone:                 not provided (synthetic fixture)
+
+Relationship Manager:   Synthetic Relationship Manager
+Direct Line:           not provided (synthetic fixture)
+Email:                 reviewer@bank.synthetic.invalid
+
+═══════════════════════════════════════════════════════════════════════════════
+
+ACCOUNT SUMMARY - COMBINED VIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+                                    Beginning         Ending         Change
+                                    Oct 1, 2025      Oct 31, 2025      (%)
+─────────────────────────────────────────────────────────────────────────────
+Total Account Value              $2,847,392.50    $2,956,847.25    +3.85%
+
+Portfolio A - Growth               $1,524,850.00    $1,587,420.50    +4.10%
+Portfolio B - Income               $1,322,542.50    $1,369,426.75    +3.55%
+
+Cash & Money Market                 $47,285.00       $52,840.25    +11.75%
+Total Invested Assets            $2,800,107.50    $2,904,007.00    +3.71%
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PORTFOLIO A - GROWTH PORTFOLIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Investment Objective: Long-term capital appreciation through equity investments
+Risk Profile: Moderate-Aggressive | Time Horizon: 15+ years
+
+EQUITY HOLDINGS
+─────────────────────────────────────────────────────────────────────────────
+Symbol  Security Name                    Shares    Price      Market Value    
+                                                               % of Portfolio
+─────────────────────────────────────────────────────────────────────────────
+AAPL    Apple Inc.                       3,500    $178.42      $624,470.00
+                                                                    39.35%
+        Purchase Date: 03/15/2023 | Cost Basis: $155.20/share
+        Unrealized Gain: $81,270.00 (+14.95%)
+
+MSFT    Microsoft Corporation            2,100    $368.25      $773,325.00
+                                                                    48.72%
+        Purchase Date: 06/22/2022 | Cost Basis: $285.50/share
+        Unrealized Gain: $173,775.00 (+28.99%)
+
+NVDA    NVIDIA Corporation                 850    $475.80      $404,430.00
+                                                                    25.48%
+        Purchase Date: 01/10/2024 | Cost Basis: $495.20/share
+        Unrealized Gain: -$16,490.00 (-3.92%)
+
+GOOGL   Alphabet Inc. Class A            1,450    $142.35      $206,407.50
+                                                                    13.00%
+        Purchase Date: 09/05/2023 | Cost Basis: $135.80/share
+        Unrealized Gain: $9,497.50 (+4.82%)
+
+AMZN    Amazon.com Inc.                  2,800    $145.60      $407,680.00
+                                                                    25.68%
+        Purchase Date: 11/18/2022 | Cost Basis: $98.75/share
+        Unrealized Gain: $131,180.00 (+47.46%)
+
+META    Meta Platforms Inc.                750    $312.40      $234,300.00
+                                                                    14.76%
+        Purchase Date: 05/30/2024 | Cost Basis: $485.60/share
+        Unrealized Gain: -$129,900.00 (-35.67%)
+
+TSLA    Tesla Inc.                       1,200    $248.50      $298,200.00
+                                                                    18.79%
+        Purchase Date: 08/12/2023 | Cost Basis: $265.30/share
+        Unrealized Gain: -$20,160.00 (-6.33%)
+
+─────────────────────────────────────────────────────────────────────────────
+TOTAL EQUITY HOLDINGS                              $2,948,812.50
+CASH POSITION (Money Market Fund)                     $38,608.00
+─────────────────────────────────────────────────────────────────────────────
+PORTFOLIO A TOTAL VALUE                            $2,987,420.50
+
+Portfolio Performance (October 2025):               +4.10%
+YTD Performance:                                   +18.75%
+1-Year Performance:                                +24.30%
+
+═══════════════════════════════════════════════════════════════════════════════
+
+PORTFOLIO B - INCOME PORTFOLIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Investment Objective: Current income with moderate capital appreciation
+Risk Profile: Moderate-Conservative | Time Horizon: 10+ years
+
+BOND HOLDINGS
+─────────────────────────────────────────────────────────────────────────────
+CUSIP       Security Name              Par Value  Coupon   Maturity    Market
+                                                                        Value
+─────────────────────────────────────────────────────────────────────────────
+912828ZG9   U.S. Treasury Note        $250,000   4.625%   11/15/2030  $248,750.00
+            Purchase: 02/10/2024 @ 99.50 | YTM: 4.68%
+            Credit Rating: AAA (U.S. Government)
+
+037833AJ5   Apple Inc. Corporate Bond $150,000   3.850%   05/04/2029  $147,750.00
+            Purchase: 05/15/2023 @ 98.50 | YTM: 4.02%
+            Credit Rating: AA+ (S&P)
+
+594918BM3   Microsoft Corp Bond       $200,000   3.700%   08/08/2028  $198,000.00
+            Purchase: 08/20/2023 @ 99.00 | YTM: 3.85%
+            Credit Rating: AAA (S&P)
+
+166764AG1   Chevron Corporation Bond  $175,000   4.200%   03/15/2032  $172,375.00
+            Purchase: 03/25/2024 @ 98.50 | YTM: 4.35%
+            Credit Rating: AA (S&P)
+
+─────────────────────────────────────────────────────────────────────────────
+TOTAL BOND HOLDINGS                                                $766,875.00
+
+DIVIDEND-PAYING STOCKS
+─────────────────────────────────────────────────────────────────────────────
+Symbol  Security Name                    Shares    Price      Market Value
+                                                               Dividend Yield
+─────────────────────────────────────────────────────────────────────────────
+JNJ     Johnson & Johnson               1,800     $158.40     $285,120.00
+                                                                    3.15%
+        Quarterly Dividend: $1.24/share | Annual: $4.96
+        Purchase: 04/15/2022 @ $175.50 | Yield on Cost: 2.83%
+
+PG      Procter & Gamble Co.            1,500     $152.30     $228,450.00
+                                                                    2.45%
+        Quarterly Dividend: $0.93/share | Annual: $3.72
+        Purchase: 07/10/2023 @ $148.20 | Yield on Cost: 2.51%
+
+KO      The Coca-Cola Company           3,200      $58.75     $188,000.00
+                                                                    3.10%
+        Quarterly Dividend: $0.46/share | Annual: $1.84
+        Purchase: 09/05/2022 @ $56.80 | Yield on Cost: 3.24%
+
+VZ      Verizon Communications          2,500      $41.60     $104,000.00
+                                                                    6.35%
+        Quarterly Dividend: $0.66/share | Annual: $2.64
+        Purchase: 01/12/2024 @ $39.50 | Yield on Cost: 6.68%
+
+─────────────────────────────────────────────────────────────────────────────
+TOTAL DIVIDEND STOCKS                                              $805,570.00
+
+REAL ESTATE INVESTMENT TRUSTS (REITs)
+─────────────────────────────────────────────────────────────────────────────
+Symbol  Security Name                    Shares    Price      Market Value
+                                                               Dividend Yield
+─────────────────────────────────────────────────────────────────────────────
+O       Realty Income Corporation       2,400      $56.80     $136,320.00
+                                                                    5.85%
+        Monthly Dividend: $0.2555/share | Annual: $3.066
+        Purchase: 06/18/2023 @ $58.40 | Yield on Cost: 5.65%
+
+SPG     Simon Property Group            1,100     $142.50     $156,750.00
+                                                                    5.95%
+        Quarterly Dividend: $2.10/share | Annual: $8.40
+        Purchase: 10/22/2022 @ $108.50 | Yield on Cost: 7.74%
+
+─────────────────────────────────────────────────────────────────────────────
+TOTAL REIT HOLDINGS                                                $293,070.00
+
+MASTER LIMITED PARTNERSHIPS (MLPs)
+─────────────────────────────────────────────────────────────────────────────
+Symbol  Security Name                    Units     Price      Market Value
+                                                               Distribution Yield
+─────────────────────────────────────────────────────────────────────────────
+EPD     Enterprise Products Partners    5,200      $28.45     $147,940.00
+                                                                    7.45%
+        Quarterly Distribution: $0.525/unit | Annual: $2.10
+        Purchase: 03/08/2023 @ $26.80 | Yield on Cost: 7.84%
+
+MMP     Magellan Midstream Partners     2,800      $62.30     $174,440.00
+                                                                    6.85%
+        Quarterly Distribution: $1.0625/unit | Annual: $4.25
+        Purchase: 05/15/2022 @ $48.50 | Yield on Cost: 8.76%
+
+─────────────────────────────────────────────────────────────────────────────
+TOTAL MLP HOLDINGS                                                 $322,380.00
+
+CASH & EQUIVALENTS
+─────────────────────────────────────────────────────────────────────────────
+Money Market Fund (VMFXX)              $14,232.25  Current Yield: 5.25%
+─────────────────────────────────────────────────────────────────────────────
+
+PORTFOLIO B TOTAL VALUE                                          $2,202,127.25
+
+Portfolio Performance (October 2025):               +3.55%
+YTD Performance:                                   +6.85%
+1-Year Performance:                                +8.42%
+Average Yield:                                      4.75%
+
+═══════════════════════════════════════════════════════════════════════════════
+
+ACCOUNT ACTIVITY - OCTOBER 2025
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TRANSACTIONS - PORTFOLIO A (Growth)
+─────────────────────────────────────────────────────────────────────────────
+Date        Type        Symbol   Quantity    Price      Amount       Balance
+─────────────────────────────────────────────────────────────────────────────
+10/02/2025  Dividend    AAPL       3,500     $0.24      $840.00
+10/15/2025  Buy         GOOGL        150    $141.20   -$21,180.00
+10/18/2025  Dividend    MSFT       2,100     $0.75    $1,575.00
+10/22/2025  Sell        NVDA         150    $478.50    $71,775.00
+10/28/2025  Dividend    AMZN       2,800     $0.00         $0.00
+
+TRANSACTIONS - PORTFOLIO B (Income)
+─────────────────────────────────────────────────────────────────────────────
+Date        Type        Symbol   Quantity    Price      Amount       Balance
+─────────────────────────────────────────────────────────────────────────────
+10/01/2025  Dividend    JNJ        1,800     $1.24    $2,232.00
+10/05/2025  Dividend    KO         3,200     $0.46    $1,472.00
+10/08/2025  Dividend    VZ         2,500     $0.66    $1,650.00
+10/12/2025  Distribution EPD       5,200     $0.525   $2,730.00
+10/15/2025  Dividend    O          2,400     $0.2555    $613.20
+10/15/2025  Distribution MMP       2,800     $1.0625  $2,975.00
+10/18/2025  Dividend    PG         1,500     $0.93    $1,395.00
+10/20/2025  Interest    Bonds        --        --     $3,845.50
+10/22/2025  Dividend    SPG        1,100     $2.10    $2,310.00
+
+FEES & CHARGES
+─────────────────────────────────────────────────────────────────────────────
+10/31/2025  Management Fee (0.85% annual, quarterly)       -$6,247.85
+10/31/2025  Custody Fee                                       -$125.00
+
+═══════════════════════════════════════════════════════════════════════════════
+
+YEAR-TO-DATE SUMMARY (January 1 - October 31, 2025)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+INCOME SUMMARY
+─────────────────────────────────────────────────────────────────────────────
+Dividends Received (Qualified):                            $42,580.50
+Dividends Received (Non-Qualified):                         $8,240.75
+MLP Distributions:                                         $24,650.00
+Interest Income (Bonds):                                   $32,847.50
+Interest Income (Money Market):                             $2,485.40
+─────────────────────────────────────────────────────────────────────────────
+TOTAL INCOME YTD                                          $110,804.15
+
+REALIZED GAINS/LOSSES
+─────────────────────────────────────────────────────────────────────────────
+Short-Term Capital Gains:                                  $12,450.25
+Long-Term Capital Gains:                                   $87,320.50
+Short-Term Capital Losses:                                 -$3,240.00
+Long-Term Capital Losses:                                  -$8,150.75
+─────────────────────────────────────────────────────────────────────────────
+NET REALIZED GAINS YTD                                     $88,380.00
+
+UNREALIZED GAINS/LOSSES
+─────────────────────────────────────────────────────────────────────────────
+Portfolio A - Unrealized Gain:                            $229,172.50
+Portfolio B - Unrealized Gain:                             $94,845.00
+─────────────────────────────────────────────────────────────────────────────
+TOTAL UNREALIZED GAINS                                    $324,017.50
+
+TOTAL RETURN (Combined)
+─────────────────────────────────────────────────────────────────────────────
+Beginning Value (Jan 1, 2025):                          $2,485,920.00
+Ending Value (Oct 31, 2025):                            $2,956,847.25
+Net Deposits/Withdrawals:                                 $125,000.00
+─────────────────────────────────────────────────────────────────────────────
+Time-Weighted Return YTD:                                     +12.85%
+Money-Weighted Return YTD:                                    +11.42%
+
+═══════════════════════════════════════════════════════════════════════════════
+
+ASSET ALLOCATION - COMBINED PORTFOLIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Asset Class                Current        Target         Difference
+                          Allocation     Allocation
+─────────────────────────────────────────────────────────────────────────────
+U.S. Large Cap Equity        57.2%         55.0%            +2.2%
+Fixed Income                 25.9%         30.0%            -4.1% ⚠️
+REITs                         9.9%         10.0%            -0.1%
+MLPs                         10.9%          5.0%            +5.9% ⚠️
+Cash & Equivalents            1.8%          2.0%            -0.2%
+
+⚠️ REBALANCING RECOMMENDATION: Consider rebalancing to align with target allocation.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+IMPORTANT INFORMATION & DISCLOSURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+QUESTIONS ABOUT YOUR STATEMENT?
+Contact your Relationship Manager: Synthetic Relationship Manager
+Direct: not provided (synthetic fixture) | Email: reviewer@bank.synthetic.invalid
+
+ONLINE ACCESS: View your account 24/7 at bank.synthetic.invalid
+Mobile App: "Synthetic Demo App" (fictional fixture)
+
+TAX DOCUMENTS: Form 1099 and Schedule K-1 will be mailed by February 15, 2026
+
+FDIC INSURANCE: Securities and advisory services are NOT FDIC insured, are NOT 
+bank guaranteed, and may lose value.
+
+SIPC COVERAGE: Securities in your account are protected by SIPC up to $500,000 
+(including $250,000 for cash claims). For additional information, visit 
+www.sipc.org
+
+Performance data represents past performance and is not indicative of future 
+results. Investment return and principal value will fluctuate.
+
+Dividend yields are subject to change. MLP distributions may include return of 
+capital and have unique tax implications.
+
+Synthetic Demo Bank
+1 Synthetic Street, Example City
+Member FINRA | Member SIPC | Equal Housing Lender
+bank.synthetic.invalid | not provided (synthetic fixture)
+
+Statement ID: STMT-DEMO-001
+Page 1 of 1 | Generated: November 5, 2025

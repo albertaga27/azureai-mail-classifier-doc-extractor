@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "EvidenceStorage": "UseDevelopmentStorage=true",
+    "EMAIL_INTAKE_TASK_HUB": "emailintakelocal",
+    "EMAIL_INTAKE_WORK_QUEUE": "case-work",
+    "MAILBOX_POLL_SCHEDULE": "0 */1 * * * *",
+    "MAILBOX_ENABLED": "false",
+    "EMAIL_INTAKE_MODE": "local",
+    "EMAIL_INTAKE_SYNTHETIC_ONLY": "true"
+  }
+}
