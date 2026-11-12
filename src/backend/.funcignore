@@ -3,7 +3,7 @@
 .env.*
 .azure/
 .email-intake-data/
-local.settings.json
+local.settings*.json
 __pycache__/
 .pytest_cache/
 .python_packages/

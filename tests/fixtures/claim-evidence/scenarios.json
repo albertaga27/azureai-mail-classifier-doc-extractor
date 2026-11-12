@@ -1,0 +1,58 @@
+{
+  "initial": {
+    "event_id": "synthetic-initial-update-1",
+    "source": "simulator",
+    "occurred_at": "2026-11-04T10:00:00Z",
+    "correlation_id": "synthetic-motor-001",
+    "synthetic": true,
+    "snapshot": {
+      "claim_id": "DEMO-MOTOR-001",
+      "revision": 1,
+      "facts": {
+        "case_type": "OD Repair",
+        "policy_reference": "DEMO-MOTOR-100",
+        "description": "Synthetic rear-end collision; liability unverified"
+      }
+    },
+    "evidence_revision": 1,
+    "documents": [
+      {
+        "document_id": "loss-report-v1",
+        "blob_name": "claims/DEMO-MOTOR-001/loss-report-v1.txt",
+        "sha256": "8287115dc067d4a49bbdc69e0e084eb22c376d090cfe6161d1a500d90147cead",
+        "content_type": "text/plain"
+      }
+    ]
+  },
+  "updated": {
+    "event_id": "synthetic-follow-up-update-2",
+    "source": "simulator",
+    "occurred_at": "2026-11-04T11:00:00Z",
+    "correlation_id": "synthetic-motor-001",
+    "synthetic": true,
+    "snapshot": {
+      "claim_id": "DEMO-MOTOR-001",
+      "revision": 2,
+      "facts": {
+        "case_type": "OD Repair",
+        "policy_reference": "DEMO-MOTOR-100",
+        "description": "Synthetic rear-end collision; repair estimate received; liability unverified"
+      }
+    },
+    "evidence_revision": 2,
+    "documents": [
+      {
+        "document_id": "loss-report-v1",
+        "blob_name": "claims/DEMO-MOTOR-001/loss-report-v1.txt",
+        "sha256": "8287115dc067d4a49bbdc69e0e084eb22c376d090cfe6161d1a500d90147cead",
+        "content_type": "text/plain"
+      },
+      {
+        "document_id": "follow-up-v2",
+        "blob_name": "claims/DEMO-MOTOR-001/follow-up-v2.txt",
+        "sha256": "81b397be3333a73f761f3165d885cf2eca0962805f9011a89ff55d6aa7048a35",
+        "content_type": "text/plain"
+      }
+    ]
+  }
+}

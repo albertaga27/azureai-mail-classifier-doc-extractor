@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import uuid
 
 import pytest
@@ -23,6 +24,7 @@ def azd_environment():
         "AZURE_LOCATION": "swedencentral",
         "AZURE_RESOURCE_GROUP": "rg-synthetic-cloud-test",
         "EMAIL_INTAKE_PUBLIC_API_ENABLED": "true",
+        "CLAIMS_DESK_ENABLED": "false",
     }
 
 
@@ -80,9 +82,73 @@ def test_azd_parameters_reference_environment_values_not_real_accounts():
         "apiClientId": {"value": "${EMAIL_INTAKE_API_CLIENT_ID}"},
         "apiAllowedClientIds": {"value": ["${EMAIL_INTAKE_REVIEW_CLIENT_ID}"]},
         "enablePublicApiForTesting": {"value": "${EMAIL_INTAKE_PUBLIC_API_ENABLED=false}"},
+        "enableFullSolution": {"value": "${CLAIMS_DESK_ENABLED=true}"},
+        "claimsApiClientId": {"value": "${CLAIMS_API_CLIENT_ID=}"},
+        "portalClientId": {"value": "${PORTAL_OIDC_CLIENT_ID=}"},
+        "staticWebLocation": {"value": "${AZURE_STATIC_WEB_LOCATION=westeurope}"},
+        "claimsEngineImage": {"value": "${SERVICE_CLAIMSENGINE_IMAGE_NAME=}"},
+        "portalApiImage": {"value": "${SERVICE_PORTALAPI_IMAGE_NAME=}"},
+        "portalSecretsReady": {"value": "${PORTAL_SECRETS_READY=false}"},
+        "syntheticSeedPayload": {"value": "${CLAIMS_SEED_PAYLOAD=}"},
+        "functionPackageChunks": {"value": [f"${{FUNCTION_PACKAGE_CHUNK_{index}=}}" for index in range(32)]},
+        "chatModelName": {"value": "${EMAIL_INTAKE_CHAT_MODEL_NAME=gpt-6-luna}"},
+        "chatModelVersion": {"value": "${EMAIL_INTAKE_CHAT_MODEL_VERSION=2026-09-22}"},
+        "chatModelSku": {"value": "${EMAIL_INTAKE_CHAT_MODEL_SKU=DataZoneStandard}"},
     }
 
 
 def test_standalone_bicep_parameters_cannot_shadow_the_azd_environment_mapping():
     assert not (ROOT / "infra/main.bicepparam").exists()
     assert (ROOT / "infra/private.bicepparam").is_file()
+
+
+def test_fnol_deployment_excludes_all_local_settings_variants():
+    ignore = (ROOT / "src/backend/.funcignore").read_text().splitlines()
+    assert "local.settings*.json" in ignore
+
+
+def test_claims_azd_staging_is_allowlisted_repeatable_and_includes_shared_code(tmp_path):
+    output = tmp_path / ".azd-package/intake"
+    command = [sys.executable, str(ROOT / "src/claims/claim_assessment/package.py"), "--stage", str(output)]
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    files = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
+    assert {"function_app.py", "host.json", "requirements.txt", "common/azure.py", "claim_assessment/api.py"} <= files
+    assert all(name.startswith(("common/", "claim_assessment/")) or name in {
+        "function_app.py", "host.json", "requirements.txt", ".funcignore", ".claims-stage",
+    } for name in files)
+    assert not any("email_intake" in name or "fixture" in name or "local.settings" in name for name in files)
+    assert (output / "common/azure.py").read_bytes() == (ROOT / "src/backend/common/azure.py").read_bytes()
+    (output / "stale.py").write_text("stale = True\n")
+    assert subprocess.run(command, capture_output=True, text=True).returncode == 0
+    assert not (output / "stale.py").exists()
+
+
+def test_claims_azd_staging_never_overwrites_an_unmarked_directory(tmp_path):
+    output = tmp_path / ".azd-package/simulator"
+    output.mkdir(parents=True)
+    preserved = output / "user-file.txt"
+    preserved.write_text("preserve this file\n")
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "src/claims/claim_assessment/package.py"), "--stage", str(output)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "unmarked" in result.stderr
+    assert preserved.read_text() == "preserve this file\n"
+
+
+def test_full_solution_guard_requires_private_apis_and_the_real_portal_client(azd_environment):
+    environment = {
+        **azd_environment, "CLAIMS_DESK_ENABLED": "true", "EMAIL_INTAKE_PUBLIC_API_ENABLED": "false",
+        "CLAIMS_API_CLIENT_ID": str(uuid.uuid4()),
+        "PORTAL_OIDC_CLIENT_ID": azd_environment["EMAIL_INTAKE_REVIEW_CLIENT_ID"],
+    }
+    assert guard(environment).returncode == 0
+    environment["EMAIL_INTAKE_PUBLIC_API_ENABLED"] = "true"
+    assert guard(environment).returncode != 0
+    environment["EMAIL_INTAKE_PUBLIC_API_ENABLED"] = "false"
+    environment["PORTAL_OIDC_CLIENT_ID"] = str(uuid.uuid4())
+    assert guard(environment).returncode != 0
+    environment.pop("CLAIMS_API_CLIENT_ID")
+    assert guard(environment).returncode != 0

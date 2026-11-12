@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from common.azure import is_azure_hosted
+
 
 def flag(name: str, default: bool = False) -> bool:
     value = os.environ.get(name, str(default)).lower()
@@ -34,7 +36,8 @@ class Settings:
     work_queue: str = "case-work"
     scan_required: bool = False
     openai_endpoint: str = ""
-    openai_deployment: str = "gpt-4.1-mini"
+    openai_deployment: str = "gpt-6-luna"
+    openai_reasoning_effort: str = "none"
     openai_key: str = ""
     document_endpoint: str = ""
     document_key: str = ""
@@ -68,7 +71,8 @@ class Settings:
             work_queue=os.environ.get("EMAIL_INTAKE_WORK_QUEUE", "case-work"),
             scan_required=flag("EMAIL_INTAKE_SCAN_REQUIRED"),
             openai_endpoint=os.environ.get("AZURE_OPENAI_ENDPOINT", ""),
-            openai_deployment=os.environ.get("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-4.1-mini"),
+            openai_deployment=os.environ.get("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-6-luna"),
+            openai_reasoning_effort=os.environ.get("AZURE_OPENAI_REASONING_EFFORT", "none"),
             openai_key=os.environ.get("AZURE_OPENAI_API_KEY", ""),
             document_endpoint=os.environ.get("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT", ""),
             document_key=os.environ.get("AZURE_DOCUMENT_INTELLIGENCE_KEY", ""),
@@ -79,7 +83,9 @@ class Settings:
     def validate(self) -> None:
         if self.mode not in {"local", "azure"}:
             raise ValueError("EMAIL_INTAKE_MODE must be local or azure")
-        if self.mode == "local" and os.environ.get("WEBSITE_SITE_NAME"):
+        if self.openai_reasoning_effort not in {"", "none", "low", "medium", "high", "xhigh"}:
+            raise ValueError("AZURE_OPENAI_REASONING_EFFORT must be empty, none, low, medium, high or xhigh")
+        if self.mode == "local" and is_azure_hosted():
             raise ValueError("Local synthetic mode must not be hosted in Azure")
         if self.mode == "local" and not self.synthetic_only:
             raise ValueError("Local mode accepts synthetic fixtures only")

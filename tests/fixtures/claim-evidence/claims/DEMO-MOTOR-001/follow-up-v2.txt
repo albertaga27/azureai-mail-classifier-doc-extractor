@@ -1,0 +1,5 @@
+Synthetic follow-up report. No real customer data.
+case_type: OD Repair
+repair_estimate: received, synthetic estimated repair cost EUR 1200
+third_party_involvement: reported
+liability_status: unverified

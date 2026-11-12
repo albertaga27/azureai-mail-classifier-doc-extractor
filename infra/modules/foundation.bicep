@@ -137,6 +137,18 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
           privateEndpointNetworkPolicies: 'Enabled'
         }
       }
+      {
+        name: 'containers'
+        properties: {
+          addressPrefix: '10.72.4.0/23'
+          networkSecurityGroup: { id: subnetSecurity[0].id }
+          natGateway: { id: nat.id }
+          defaultOutboundAccess: false
+          delegations: [
+            { name: 'containers', properties: { serviceName: 'Microsoft.App/environments' } }
+          ]
+        }
+      }
     ]
   }
 }
@@ -603,6 +615,7 @@ resource scanning 'Microsoft.Security/defenderForStorageSettings@2022-12-01-prev
 
 output functionAppName string = application.name
 output privateApiUrl string = 'https://${application.properties.defaultHostName}'
+output scmHostName string = first(filter(application.properties.hostNameSslStates, state => state.hostType == 'Repository'))!.name!
 output workloadIdentity object = {
   resourceId: identity.id
   clientId: identity.properties.clientId
@@ -621,5 +634,6 @@ output resources object = {
 output serviceEndpoints object = {
   cosmos: cosmos.properties.documentEndpoint
   openai: 'https://${aiAccounts[0].name}.openai.azure.com/'
+  chatDeployment: chatDeployment.name
   documentIntelligence: aiAccounts[1].properties.endpoint
 }

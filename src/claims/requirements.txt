@@ -1,0 +1,17 @@
+azure-functions>=1.21,<2
+azure-identity>=1.19,<2
+azure-cosmos>=4.9,<5
+azure-storage-blob>=12.24,<13
+azure-servicebus>=7.14,<8
+azure-ai-documentintelligence>=1.0.2,<2
+langgraph>=1.2.16,<2
+langgraph-checkpoint-sqlite>=3,<4
+langchain-azure-cosmosdb>=1.0.1,<2
+langchain-openai>=1.1,<2
+deepagents>=0.7,<1
+fastapi>=0.115,<1
+pydantic>=2.10,<3
+uvicorn>=0.34,<1
+httpx>=0.28,<1
+requests>=2.32,<3
+PyJWT[crypto]>=2.10,<3

@@ -1,0 +1,9 @@
+{
+  "include": ["claim_assessment", "function_app.py", "review_app.py"],
+  "exclude": [".venv", "**/__pycache__"],
+  "extraPaths": ["../backend"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic"
+}

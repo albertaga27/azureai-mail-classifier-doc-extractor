@@ -25,4 +25,15 @@ case "${EMAIL_INTAKE_PUBLIC_API_ENABLED-false}" in
     *) fail "EMAIL_INTAKE_PUBLIC_API_ENABLED must be true or false." ;;
 esac
 
+case "${CLAIMS_DESK_ENABLED-true}" in
+    true)
+        require_guid CLAIMS_API_CLIENT_ID "${CLAIMS_API_CLIENT_ID:-}"
+        require_guid PORTAL_OIDC_CLIENT_ID "${PORTAL_OIDC_CLIENT_ID:-}"
+        [ "${EMAIL_INTAKE_REVIEW_CLIENT_ID}" = "${PORTAL_OIDC_CLIENT_ID}" ] || fail "The FNOL allowed reviewer must be the approved portal client."
+        [ "${EMAIL_INTAKE_PUBLIC_API_ENABLED-false}" = false ] || fail "The full portal deployment requires private FNOL ingress."
+        ;;
+    false) ;;
+    *) fail "CLAIMS_DESK_ENABLED must be true or false." ;;
+esac
+
 printf 'azd environment and reviewer authentication settings validated; mailbox intake remains disabled.\n'

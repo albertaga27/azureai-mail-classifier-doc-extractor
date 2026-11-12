@@ -28,6 +28,25 @@ def test_attachment_content_precedes_classification_and_document_gate(resources)
     assert bundle["rule_version"] == "motor-demo-1"
 
 
+def test_model_analysis_cache_includes_endpoint_deployment_and_reasoning(resources):
+    from email_intake.models import SessionContext
+
+    case_id = ingest(resources)
+    case, _ = resources.service.get(case_id)
+    context = SessionContext(case_id=case_id, session_id=case.last_session, evidence_version=case.evidence_version, manifest_paths=case.manifest_paths)
+    original = resources.processor._analysis_path(context)
+    assert resources.blobs.exists(original)
+    for changes in (
+        {"openai_endpoint": "https://different.openai.azure.com"},
+        {"openai_deployment": "approved-different-deployment"},
+        {"openai_reasoning_effort": "low"},
+    ):
+        resources.processor.settings = replace(resources.settings, **changes)
+        assert resources.processor._analysis_path(context) != original
+        resources.processor.analyze(context)
+        assert resources.blobs.exists(resources.processor._analysis_path(context))
+
+
 def test_human_confirmation_produces_versioned_handoff(resources):
     case_id = ingest(resources)
     before, _ = resources.service.get(case_id)

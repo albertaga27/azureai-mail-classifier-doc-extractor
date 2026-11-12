@@ -1,3 +1,4 @@
+from contextlib import closing
 from dataclasses import replace
 from email.message import EmailMessage
 from pathlib import Path
@@ -43,7 +44,8 @@ def mime(
 
 @pytest.fixture
 def resources(tmp_path: Path):
-    return build_resources(replace(Settings(), data_dir=tmp_path))
+    with closing(build_resources(replace(Settings(), data_dir=tmp_path))) as resource:
+        yield resource
 
 
 def ingest(resources, raw: bytes | None = None) -> str:

@@ -4,11 +4,14 @@ import json
 import logging
 import os
 import secrets
+from contextlib import asynccontextmanager
 from typing import Callable
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import Field
+
+from common.azure import is_azure_hosted
 
 from .intake import parse_fixture
 from .models import CaseStatus, Decision, Model, RetryRequest
@@ -26,7 +29,7 @@ class FixtureRequest(Model):
 
 def actor(request: Request, resources: Resources) -> str:
     if resources.settings.mode == "local":
-        if os.environ.get("WEBSITE_SITE_NAME"):
+        if is_azure_hosted():
             raise HTTPException(403, "Local fixture mode is not permitted in Azure")
         if resources.settings.local_durable:
             supplied = request.headers.get("authorization", "")
@@ -69,10 +72,19 @@ def actor(request: Request, resources: Resources) -> str:
 
 
 def create_app(factory: Callable[[], Resources] = get_resources) -> FastAPI:
-    app = FastAPI(title="Email intake case API", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        resource = factory()
+        app.state.resources = resource
+        try:
+            yield
+        finally:
+            resource.close()
+
+    app = FastAPI(title="Email intake case API", version="0.1.0", lifespan=lifespan)
 
     def resources() -> Resources:
-        return factory()
+        return getattr(app.state, "resources", None) or factory()
 
     def reviewer(request: Request, resource: Resources = Depends(resources)) -> str:
         return actor(request, resource)
@@ -91,7 +103,7 @@ def create_app(factory: Callable[[], Resources] = get_resources) -> FastAPI:
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, error: Exception) -> JSONResponse:
-        log.error("Unhandled case API failure; path=%s", request.url.path, exc_info=error)
+        log.error("Unhandled case API failure; path=%s error_type=%s", request.url.path, type(error).__name__)
         return JSONResponse(status_code=500, content={"code": "internal_error", "detail": "Operation failed; consult correlated backend logs"})
 
     @app.get("/health")

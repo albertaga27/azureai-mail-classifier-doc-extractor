@@ -8,6 +8,9 @@ __pycache__/
 
 # Distribution / packaging
 .Python
+node_modules/
+playwright-report/
+test-results/
 build/
 develop-eggs/
 dist/
@@ -143,7 +146,9 @@ celerybeat.pid
 .envrc
 .venv
 .azure/
+.azd-package/
 .email-intake-data/
+.claims-data/
 .python_packages/
 local.settings.json
 local.settings.*.json

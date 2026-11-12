@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "CLAIMS_MODE": "local",
+    "CLAIMS_MODEL_MODE": "fixture",
+    "CLAIMS_FUNCTION_ROLE": "intake",
+    "CLAIMS_SYNTHETIC_ONLY": "true",
+    "CLAIMS_SIMULATOR_ENABLED": "false",
+    "CLAIMS_REQUIRE_LOCAL_TOKEN": "true",
+    "CLAIMS_LOCAL_API_TOKEN": "",
+    "CLAIMS_DATA_DIR": "../../.claims-data",
+    "CLAIMS_EVIDENCE_DIR": "../../tests/fixtures/claim-evidence"
+  }
+}

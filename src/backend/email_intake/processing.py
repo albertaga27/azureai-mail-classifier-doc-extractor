@@ -1,7 +1,6 @@
-import logging
 from typing import Any
 
-import requests
+from common.ocr import DocumentAnalysisFailed, read_layout
 
 from .config import Settings
 from .evidence import Blobs, get_json, put_json
@@ -12,9 +11,6 @@ from .models import (
 from .providers import Analyzer, DocumentReader, plain_attachment
 from .rules import validate_case
 from .service import CaseService
-
-
-log = logging.getLogger(__name__)
 
 
 class Processor:
@@ -28,6 +24,13 @@ class Processor:
     @staticmethod
     def _prefix(context: SessionContext) -> str:
         return f"derived/{context.case_id}/evidence-{context.evidence_version}/{PROCESSOR_VERSION}"
+
+    def _analysis_path(self, context: SessionContext) -> str:
+        configuration = digest(
+            self.settings.openai_endpoint, self.settings.openai_deployment,
+            self.settings.openai_reasoning_effort, self.settings.mode,
+        )[:12]
+        return f"{self._prefix(context)}/analysis-{configuration}.json"
 
     def read(self, context: SessionContext) -> dict[str, Any]:
         prefix = self._prefix(context)
@@ -96,30 +99,17 @@ class Processor:
                         issues.append(Issue(code="unsupported_document", detail=f"{attachment.filename}: unsupported pilot format"))
                         continue
                     else:
-                        operation_path = f"{cache}/operation.json"
-                        if not self.blobs.exists(operation_path):
-                            operation = self.reader.start(content)
-                            put_json(self.blobs, operation_path, {"url": operation}, immutable=True)
-                            pending = True
-                            continue
-                        operation = get_json(self.blobs, operation_path)["url"]
                         try:
-                            response = self.reader.poll(operation)
-                        except requests.HTTPError as error:
-                            if error.response is None or error.response.status_code not in (404, 410):
-                                raise
-                            log.warning("Expired document operation is being resubmitted; case_id=%s document_id=%s", context.case_id, attachment.document_id)
-                            put_json(self.blobs, operation_path, {"url": self.reader.start(content)})
-                            pending = True
-                            continue
-                        if response.get("status") in {"notStarted", "running"}:
-                            pending = True
-                            continue
-                        if response.get("status") != "succeeded":
+                            result = read_layout(
+                                self.reader, self.blobs, content,
+                                operation_path=f"{cache}/operation.json", result_path=result_path,
+                            )
+                        except DocumentAnalysisFailed:
                             issues.append(Issue(code="document_analysis_failed", detail=f"{attachment.filename}: analysis failed; check source readability"))
                             continue
-                        result = response["analyzeResult"]
-                        put_json(self.blobs, result_path, result, immutable=True)
+                        if result is None:
+                            pending = True
+                            continue
                 text = result.get("content", "")
                 if not text.strip():
                     issues.append(Issue(code="no_readable_content", detail=f"{attachment.filename}: no text was extracted"))
@@ -141,7 +131,7 @@ class Processor:
 
     def analyze(self, context: SessionContext) -> None:
         prefix = self._prefix(context)
-        result_path = f"{prefix}/analysis-{digest(self.settings.openai_deployment, self.settings.mode)[:12]}.json"
+        result_path = self._analysis_path(context)
         if self.blobs.exists(result_path):
             return
         source = get_json(self.blobs, f"{prefix}/documents.json")
@@ -165,9 +155,7 @@ class Processor:
         prefix = self._prefix(context)
         source = get_json(self.blobs, f"{prefix}/documents.json")
         documents = [EvidenceDocument.model_validate(document) for document in source["documents"]]
-        analysis = ClaimAnalysis.model_validate(get_json(
-            self.blobs, f"{prefix}/analysis-{digest(self.settings.openai_deployment, self.settings.mode)[:12]}.json",
-        ))
+        analysis = ClaimAnalysis.model_validate(get_json(self.blobs, self._analysis_path(context)))
         case_type, fields, issues, status = validate_case(
             case, analysis, documents, [Issue.model_validate(issue) for issue in source["issues"]],
         )

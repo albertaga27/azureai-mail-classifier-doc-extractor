@@ -19,6 +19,59 @@
     },
     "enablePublicApiForTesting": {
       "value": "${EMAIL_INTAKE_PUBLIC_API_ENABLED=false}"
+    },
+    "enableFullSolution": {
+      "value": "${CLAIMS_DESK_ENABLED=true}"
+    },
+    "claimsApiClientId": {
+      "value": "${CLAIMS_API_CLIENT_ID=}"
+    },
+    "portalClientId": {
+      "value": "${PORTAL_OIDC_CLIENT_ID=}"
+    },
+    "staticWebLocation": {
+      "value": "${AZURE_STATIC_WEB_LOCATION=westeurope}"
+    },
+    "claimsEngineImage": {
+      "value": "${SERVICE_CLAIMSENGINE_IMAGE_NAME=}"
+    },
+    "portalApiImage": {
+      "value": "${SERVICE_PORTALAPI_IMAGE_NAME=}"
+    },
+    "portalSecretsReady": {
+      "value": "${PORTAL_SECRETS_READY=false}"
+    },
+    "syntheticSeedPayload": {
+      "value": "${CLAIMS_SEED_PAYLOAD=}"
+    },
+    "functionPackageChunks": {
+      "value": [
+        "${FUNCTION_PACKAGE_CHUNK_0=}", "${FUNCTION_PACKAGE_CHUNK_1=}",
+        "${FUNCTION_PACKAGE_CHUNK_2=}", "${FUNCTION_PACKAGE_CHUNK_3=}",
+        "${FUNCTION_PACKAGE_CHUNK_4=}", "${FUNCTION_PACKAGE_CHUNK_5=}",
+        "${FUNCTION_PACKAGE_CHUNK_6=}", "${FUNCTION_PACKAGE_CHUNK_7=}",
+        "${FUNCTION_PACKAGE_CHUNK_8=}", "${FUNCTION_PACKAGE_CHUNK_9=}",
+        "${FUNCTION_PACKAGE_CHUNK_10=}", "${FUNCTION_PACKAGE_CHUNK_11=}",
+        "${FUNCTION_PACKAGE_CHUNK_12=}", "${FUNCTION_PACKAGE_CHUNK_13=}",
+        "${FUNCTION_PACKAGE_CHUNK_14=}", "${FUNCTION_PACKAGE_CHUNK_15=}",
+        "${FUNCTION_PACKAGE_CHUNK_16=}", "${FUNCTION_PACKAGE_CHUNK_17=}",
+        "${FUNCTION_PACKAGE_CHUNK_18=}", "${FUNCTION_PACKAGE_CHUNK_19=}",
+        "${FUNCTION_PACKAGE_CHUNK_20=}", "${FUNCTION_PACKAGE_CHUNK_21=}",
+        "${FUNCTION_PACKAGE_CHUNK_22=}", "${FUNCTION_PACKAGE_CHUNK_23=}",
+        "${FUNCTION_PACKAGE_CHUNK_24=}", "${FUNCTION_PACKAGE_CHUNK_25=}",
+        "${FUNCTION_PACKAGE_CHUNK_26=}", "${FUNCTION_PACKAGE_CHUNK_27=}",
+        "${FUNCTION_PACKAGE_CHUNK_28=}", "${FUNCTION_PACKAGE_CHUNK_29=}",
+        "${FUNCTION_PACKAGE_CHUNK_30=}", "${FUNCTION_PACKAGE_CHUNK_31=}"
+      ]
+    },
+    "chatModelName": {
+      "value": "${EMAIL_INTAKE_CHAT_MODEL_NAME=gpt-6-luna}"
+    },
+    "chatModelVersion": {
+      "value": "${EMAIL_INTAKE_CHAT_MODEL_VERSION=2026-09-22}"
+    },
+    "chatModelSku": {
+      "value": "${EMAIL_INTAKE_CHAT_MODEL_SKU=DataZoneStandard}"
     }
   }
 }

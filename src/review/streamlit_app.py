@@ -6,6 +6,8 @@ import uuid
 import requests
 import streamlit as st
 
+from common.review_client import request_api
+
 
 st.set_page_config(page_title="Email intake case review", layout="wide")
 st.title("Motor notification review")
@@ -14,14 +16,11 @@ api_url = st.sidebar.text_input("Case API URL", os.environ.get("EMAIL_INTAKE_API
 token = st.sidebar.text_input("Bearer token (Entra in Azure; test token for local Durable)", type="password")
 
 
-def call(method: str, path: str, body: dict | None = None) -> requests.Response:
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+def call(method: str, path: str, body: dict | None = None, *, params: dict[str, str] | None = None) -> requests.Response:
     try:
-        response = requests.request(method, f"{api_url}{path}", json=body, headers=headers, timeout=30)
-        response.raise_for_status()
-        return response
-    except requests.RequestException as error:
-        detail = error.response.text if error.response is not None else str(error)
+        return request_api(method, api_url, path, body, token=token, params=params)
+    except (requests.RequestException, ValueError) as error:
+        detail = error.response.text if isinstance(error, requests.RequestException) and error.response is not None else str(error)
         st.error(f"API operation failed: {detail}")
         st.stop()
 
@@ -44,7 +43,7 @@ if health["synthetic_only"]:
                 st.success(f"Accepted receipt {result['receipt_key']}; refresh after the worker processes it.")
 
 page_after = st.sidebar.text_input("List cursor (optional)", "")
-listing = call("GET", f"/cases?limit=50&after={page_after}").json()
+listing = call("GET", "/cases", params={"limit": "50", "after": page_after}).json()
 cases = listing["items"]
 st.dataframe([{
     "case_id": case["id"], "status": case["status"], "case_type": case["case_type"],
