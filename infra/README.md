@@ -70,8 +70,22 @@ single-tenant Entra API registration and service principal before provisioning:
 - Preauthorize the approved Azure CLI/azd calling application for that API scope.
 - Do not create a client secret, grant mailbox permissions or change tenant policies.
 
+[create-api-app-registration.sh](../scripts/create-api-app-registration.sh) applies
+exactly these settings through Azure CLI and Microsoft Graph and is safe to re-run.
+Run it as a user who can register applications and assign app roles, for example a
+Cloud Application Administrator. It refuses to run if Azure CLI is signed in to a
+different tenant. By default it names the registration `email-intake-api-dev`,
+preauthorizes Azure CLI and assigns `Claims.Reviewer` to the signed-in user; `--help`
+lists the overrides, such as `--reviewer` for other test reviewers:
+
+```bash
+az login --tenant "<tenant-id>"
+sh scripts/create-api-app-registration.sh --azd-env email-intake-dev
+```
+
 Store the resulting identifiers only in the ignored environment, not this guide
-or the checked-in parameter file:
+or the checked-in parameter file. With `--azd-env`, the script sets the two client
+IDs below; otherwise set them manually. Public API access remains a separate decision:
 
 ```bash
 azd env set EMAIL_INTAKE_API_CLIENT_ID "<dedicated-api-client-id>"
@@ -130,7 +144,9 @@ When testing is finished, review `azd down` carefully: it deletes the dedicated
 environment's Azure resources, including synthetic evidence and case state. Run it
 only after explicit cleanup approval and verifying the environment/resource group.
 Entra application registrations and reviewer assignments are separate from ARM
-resources and require separate, explicitly approved cleanup. Scaling to zero alone
+resources and require separate, explicitly approved cleanup. Deleting the registration
+with `az ad app delete --id "<dedicated-api-client-id>"` also deletes its enterprise
+application; both remain restorable for 30 days. Scaling to zero alone
 does not stop private-endpoint, NAT, IP and DNS charges.
 
 ### Additional deployment prerequisites
@@ -140,6 +156,8 @@ does not stop private-endpoint, NAT, IP and DNS charges.
    [the parameter file](private.bicepparam); azd users set the environment values above.
    Require the API's `Claims.Reviewer` role for reviewers; assign that role through Entra.
    No API credential, app registration or tenant-wide permission is created by this template.
+   The separate [registration script](../scripts/create-api-app-registration.sh) creates only
+   the API registration, its enterprise application and reviewer role assignments.
 2. If either API setting is empty, platform authentication still requires authentication
    but has no configured sign-in provider: the API stays locked, not anonymous.
 3. Confirm the **model name, version, SKU, regional availability, retirement schedule
