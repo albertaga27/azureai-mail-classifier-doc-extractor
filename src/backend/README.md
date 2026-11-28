@@ -8,6 +8,13 @@ launch settings to this prefix; retired prefixes are not read. Local state defau
 to `.email-intake-data/` and the Cosmos database to `email-intake`. These defaults do
 not migrate existing stores; use explicit configuration to reuse an approved store.
 
+Reusable identity, Blob/persistence, evidence grounding, Motor extraction contracts
+and OCR code lives in [common](common/README.md). FNOL keeps its own mailbox,
+correlation, readiness and Durable policies. Compatibility imports remain in
+`email_intake`; claims and the Python review clients consume common directly.
+This package is included automatically when publishing the backend directory and
+does not add claims agent dependencies to FNOL.
+
 ## Agreed scope
 
 - OD Repair and OD Theft, plus Unknown/manual review.
@@ -17,7 +24,8 @@ not migrate existing stores; use explicit configuration to reuse an approved sto
 - One loss per case. Ambiguous replies/multi-loss evidence remain in review.
 - New-mail-only Graph intake after an explicit cutover; disabled by default.
 - FastAPI, Durable Functions, Cosmos business state and a separate Storage-backed task hub in Azure.
-- A separate Streamlit review client. Use the entry points below, not the archived demo.
+- A [React/Node.js reviewer portal](../portal/README.md), with the original Streamlit
+  client retained as an optional local tool. Neither frontend changes backend processing.
 
 ## Run locally without Azure or mailbox access
 
@@ -63,6 +71,10 @@ streamlit run src/review/streamlit_app.py --server.address 127.0.0.1 \
 
 Open the review client on localhost:8501, or OpenAPI on localhost:8000/docs. Upload [the repair fixture](../../tests/fixtures/motor-repair.eml) or [the theft fixture](../../tests/fixtures/motor-theft.eml), explicitly confirming synthetic data. The worker preserves and processes it.
 
+Instead of Terminal 3, start the [Node.js portal](../portal/README.md#local-synthetic-preview).
+It calls this same API from its server, without requiring Streamlit or exposing
+backend credentials to browser JavaScript. Keep the API and worker terminals running.
+
 The repair's classification/fields come from its **attachment**, not its email body. After processing:
 
 1. Inspect source evidence, missing requirements, candidate fields and session history.
@@ -102,7 +114,8 @@ The application dependency graph is lazy: serving/importing the API does not ins
 | `EMAIL_INTAKE_TASK_HUB` | Unique per environment. Never point another deployment at the same hub. |
 | `EMAIL_INTAKE_WORK_QUEUE` | Defaults to `case-work`; poison queue is suffixed `-poison`. |
 | `COSMOS_ENDPOINT`, `COSMOS_DATABASE` | NoSQL endpoint and database (default `email-intake`); containers `case-data` (`/caseId`) and `intake-index` (`/key`). |
-| `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME` | Direct model endpoint/deployment. Default deployment name: `gpt-4.1-mini`. |
+| `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME` | Direct resource endpoint and deployment; v1 inference. Default deployment name: `gpt-6-luna`. |
+| `AZURE_OPENAI_REASONING_EFFORT` | Defaults to `none` for FNOL extraction; `low`, `medium`, `high`, `xhigh`, or empty to omit for an explicitly selected non-reasoning model. |
 | `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` | Layout/OCR endpoint. |
 | `AZURE_CLIENT_ID` | Workload user-assigned managed identity client ID. |
 | `MICROSOFT_TENANT_ID` | Expected API tenant and optional Graph credential tenant. |
@@ -116,6 +129,14 @@ For developer access only, AI API keys and an explicit evidence Storage connecti
 The app requires **Entra platform authentication** in Azure, the configured tenant and a `Claims.Reviewer` app role. App Service validates tokens and strips caller-supplied principal headers. A missing platform-auth configuration fails closed; setting a fake principal header is not a supported authentication mode. Local fixture authentication accepts only direct loopback requests and is rejected when hosted in Azure.
 
 See [infrastructure provisioning](../../infra/README.md) for resources, network access, API registration, model quota/version checks and deployment prerequisites. Generating Bicep does not deploy resources or grant Graph mailbox permissions.
+
+The FNOL backend is independently deployable: the root azd service publishes only
+this directory, and neither its package nor its runtime requires the claims add-ons.
+The default model/version/SKU is `gpt-6-luna` / `2026-09-22` / `DataZoneStandard` in
+Sweden Central. The v1 client retains managed-identity authentication and strict
+structured JSON, uses `max_completion_tokens` instead of `max_tokens`, and omits
+sampling settings. Model changes still need live quota checks and extraction
+evaluation; no service or mailbox is enabled by changing a default.
 
 For backend-only cloud testing with a locally run review UI, use the
 [azd cloud-test guide](../../infra/README.md#backend-cloud-test-with-azd).
@@ -157,6 +178,9 @@ Commands require a caller-generated event ID and expected case version. Identica
 Documents are returned as downloads, never public/SAS URLs or active HTML. Evidence access is checked against the selected case and scan state.
 
 The Streamlit client takes an API URL and, for Azure, a short-lived Entra bearer token. It never calls storage, AI or Cosmos directly.
+Both Python review clients use the shared HTTP helper: HTTPS outside loopback,
+no redirects, bounded requests and encoded pagination parameters. Keep
+`PYTHONPATH="$PWD/src/backend"` set in the review terminal as shown above.
 
 ## Reliability and limits
 

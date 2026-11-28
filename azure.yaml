@@ -16,8 +16,83 @@ services:
     resourceName: ${AZURE_FUNCTION_APP_NAME}
     remoteBuild: true
 
+  claimsintake:
+    project: ./src/claims
+    dist: .azd-package/intake
+    language: python
+    host: function
+    resourceName: ${AZURE_CLAIMS_INTAKE_FUNCTION_NAME}
+    remoteBuild: true
+    hooks:
+      prepackage:
+        shell: sh
+        run: python3 ./claim_assessment/package.py --stage .azd-package/intake
+        interactive: false
+
+  claimssimulator:
+    project: ./src/claims
+    dist: .azd-package/simulator
+    language: python
+    host: function
+    resourceName: ${AZURE_CLAIMS_SIMULATOR_FUNCTION_NAME}
+    remoteBuild: true
+    hooks:
+      prepackage:
+        shell: sh
+        run: python3 ./claim_assessment/package.py --stage .azd-package/simulator
+        interactive: false
+
+  claimsengine:
+    project: ./src/claims
+    language: python
+    host: containerapp
+    resourceName: ${AZURE_CLAIMS_ENGINE_NAME}
+    docker:
+      path: ./Dockerfile
+      context: ../..
+
+  portalapi:
+    project: ./src/portal
+    language: js
+    host: containerapp
+    resourceName: ${AZURE_PORTAL_API_NAME}
+    docker:
+      path: ./Dockerfile
+      context: .
+      buildArgs:
+        - PORTAL_PACKAGE_MODE=api
+
+  portal:
+    project: ./src/portal
+    dist: dist
+    language: js
+    host: staticwebapp
+    resourceName: ${AZURE_STATIC_WEB_APP_NAME}
+
 hooks:
+  preup:
+    shell: sh
+    run: node ./scripts/azd-cloud.mjs prepare
+    interactive: false
   preprovision:
     shell: sh
     run: sh ./scripts/azd-preprovision.sh
     interactive: false
+  postprovision:
+    shell: sh
+    run: node ./scripts/azd-cloud.mjs configure
+    interactive: false
+  predeploy:
+    shell: sh
+    run: node ./scripts/azd-cloud.mjs publish-functions
+    interactive: false
+  postup:
+    shell: sh
+    run: node ./scripts/azd-cloud.mjs seed
+    interactive: false
+
+workflows:
+  up:
+    - azd: provision
+    - azd: provision
+    - azd: deploy portal

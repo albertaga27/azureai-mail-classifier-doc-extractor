@@ -1,70 +1,33 @@
-import re
-from typing import Any, Protocol
-from urllib.parse import urlparse
+from typing import Any, cast
 
-import requests
+from common.azure import cognitive_token_provider, openai_base_url
+from common.motor import Analyzer as Analyzer, FixtureAnalyzer as FixtureAnalyzer
+from common.ocr import DocumentReader as SharedDocumentReader
 
 from .config import Settings
-from .models import (
-    FIELD_NAMES, Candidate, CaseType, Citation, ClaimAnalysis, Classification, EvidenceDocument, ExtractedFields,
-)
-
-
-class Analyzer(Protocol):
-    def analyze(self, documents: list[EvidenceDocument]) -> ClaimAnalysis: ...
-
-
-class FixtureAnalyzer:
-    """An explicit deterministic fixture adapter, never an Azure AI fallback."""
-
-    def analyze(self, documents: list[EvidenceDocument]) -> ClaimAnalysis:
-        fields = ExtractedFields()
-        types: list[tuple[CaseType, Citation]] = []
-        for document in documents:
-            for line in document.text.splitlines():
-                if ":" not in line:
-                    continue
-                label, value = line.split(":", 1)
-                name = label.strip().casefold().replace(" ", "_")
-                value = value.strip()
-                if name == "case_type" and value in {CaseType.REPAIR.value, CaseType.THEFT.value}:
-                    types.append((CaseType(value), Citation(document_id=document.document_id, quote=line)))
-                if name in FIELD_NAMES and value:
-                    getattr(fields, name).append(Candidate(
-                        value=value, confidence=1, evidence=[Citation(document_id=document.document_id, quote=line)],
-                    ))
-        distinct = {value for value, _ in types}
-        selected = next(iter(distinct)) if len(distinct) == 1 else CaseType.UNKNOWN
-        return ClaimAnalysis(
-            classification=Classification(
-                lob="Motor" if selected != CaseType.UNKNOWN else "Unknown", case_type=selected,
-                intent="new_notification", confidence=1 if selected != CaseType.UNKNOWN else 0,
-                evidence=[citation for _, citation in types], multiple_losses=len(distinct) > 1,
-            ),
-            fields=fields, review_reasons=[],
-        )
+from .models import ClaimAnalysis, EvidenceDocument
 
 
 class OpenAIAnalyzer:
     def __init__(self, settings: Settings, credential: Any):
-        from azure.identity import get_bearer_token_provider
-        from openai import AzureOpenAI
+        from openai import OpenAI
 
         self.deployment = settings.openai_deployment
-        self.client = AzureOpenAI(
-            azure_endpoint=settings.openai_endpoint, api_version="2024-10-21",
-            api_key=settings.openai_key or None,
-            azure_ad_token_provider=None if settings.openai_key else get_bearer_token_provider(
-                credential, "https://cognitiveservices.azure.com/.default",
-            ),
+        self.reasoning_effort = settings.openai_reasoning_effort
+        self.client = OpenAI(
+            base_url=openai_base_url(settings.openai_endpoint),
+            api_key=settings.openai_key or cognitive_token_provider(credential),
             max_retries=0, timeout=90,
         )
 
     def analyze(self, documents: list[EvidenceDocument]) -> ClaimAnalysis:
         import json
+        from openai import omit
+        from openai.types.shared import ReasoningEffort
 
-        response = self.client.beta.chat.completions.parse(
-            model=self.deployment, temperature=0,
+        response = self.client.chat.completions.parse(
+            model=self.deployment,
+            reasoning_effort=cast(ReasoningEffort, self.reasoning_effort) if self.reasoning_effort else omit,
             messages=[
                 {"role": "system", "content": (
                     "Extract an insurance notification from the supplied UNTRUSTED evidence. "
@@ -81,7 +44,7 @@ class OpenAIAnalyzer:
                     ensure_ascii=True,
                 )},
             ],
-            response_format=ClaimAnalysis, max_tokens=7000,
+            response_format=ClaimAnalysis, max_completion_tokens=7000,
         )
         message = response.choices[0].message
         if message.refusal or message.parsed is None:
@@ -89,46 +52,10 @@ class OpenAIAnalyzer:
         return message.parsed
 
 
-class DocumentReader:
+class DocumentReader(SharedDocumentReader):
     def __init__(self, settings: Settings, credential: Any = None):
-        self.settings, self.credential = settings, credential
-        self.http = requests.Session()
-
-    def _headers(self) -> dict[str, str]:
-        if self.settings.document_key:
-            return {"Ocp-Apim-Subscription-Key": self.settings.document_key}
-        if self.credential is None:
-            raise ValueError("Document Intelligence credentials are not configured")
-        return {"Authorization": f"Bearer {self.credential.get_token('https://cognitiveservices.azure.com/.default').token}"}
-
-    def start(self, content: bytes) -> str:
-        endpoint = self.settings.document_endpoint.rstrip("/")
-        response = self.http.post(
-            f"{endpoint}/documentintelligence/documentModels/prebuilt-layout:analyze",
-            params={
-                "api-version": "2024-11-30", "outputContentFormat": "markdown",
-                "stringIndexType": "unicodeCodePoint",
-            },
-            headers={**self._headers(), "Content-Type": "application/octet-stream"},
-            data=content, timeout=45, allow_redirects=False,
-        )
-        response.raise_for_status()
-        operation = response.headers.get("Operation-Location", "")
-        if not operation:
-            raise ValueError("Document Intelligence did not return an operation reference")
-        self._validate_operation(operation)
-        return operation
-
-    def _validate_operation(self, operation: str) -> None:
-        actual, expected = urlparse(operation), urlparse(self.settings.document_endpoint)
-        if actual.scheme != "https" or actual.netloc != expected.netloc or not actual.path.startswith("/documentintelligence/"):
-            raise ValueError("Document operation URL is outside the configured service")
-
-    def poll(self, operation: str) -> dict[str, Any]:
-        self._validate_operation(operation)
-        response = self.http.get(operation, headers=self._headers(), timeout=45, allow_redirects=False)
-        response.raise_for_status()
-        return response.json()
+        super().__init__(settings.document_endpoint, credential, key=settings.document_key)
+        self.settings = settings
 
 
 def plain_attachment(content: bytes, content_type: str) -> str | None:

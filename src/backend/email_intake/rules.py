@@ -1,26 +1,12 @@
 import re
 from datetime import date
 
+from common.documents import ground as ground, normalize as normalize
+
 from .models import (
     FIELD_NAMES, Case, CaseStatus, CaseType, ClaimAnalysis, EvidenceDocument, FieldName, FieldValue,
     GroundedCitation, Issue,
 )
-
-
-def normalize(value: str) -> str:
-    return " ".join(value.strip().casefold().split())
-
-
-def ground(document_id: str, quote: str, documents: list[EvidenceDocument]) -> GroundedCitation | None:
-    document = next((item for item in documents if item.document_id == document_id), None)
-    if document is None:
-        return None
-    start = document.text.find(quote)
-    if start < 0 or document.text.find(quote, start + 1) >= 0:
-        return None
-    end = start + len(quote)
-    page = next((span.page for span in document.pages if span.start <= start and end <= span.end), None)
-    return GroundedCitation(document_id=document_id, quote=quote, start=start, end=end, page=page)
 
 
 def validate_case(

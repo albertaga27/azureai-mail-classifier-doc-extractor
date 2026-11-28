@@ -4,18 +4,21 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from common.documents import (
+    Candidate as Candidate, Citation as Citation, EvidenceDocument as EvidenceDocument,
+    GroundedCitation as GroundedCitation, Model as Model, PageSpan as PageSpan,
+)
+from common.motor import (
+    FIELD_NAMES as FIELD_NAMES, CaseType as CaseType, ClaimAnalysis as ClaimAnalysis,
+    Classification as Classification, ExtractedFields as ExtractedFields, FieldName as FieldName,
+)
 
 
 SCHEMA_VERSION = "1.0"
 RULE_VERSION = "motor-demo-1"
 PROCESSOR_VERSION = "evidence-first-1"
-FieldName = Literal["policy_reference", "claimant_name", "vehicle_registration", "loss_date", "loss_description"]
-FIELD_NAMES: tuple[FieldName, ...] = (
-    "policy_reference", "claimant_name", "vehicle_registration", "loss_date", "loss_description",
-)
-
-
 def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -26,16 +29,6 @@ def digest(*parts: str) -> str:
 
 def payload_hash(payload: Any) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-
-
-class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
-class CaseType(str, Enum):
-    REPAIR = "OD Repair"
-    THEFT = "OD Theft"
-    UNKNOWN = "Unknown"
 
 
 class CaseStatus(str, Enum):
@@ -73,65 +66,6 @@ class Manifest(Model):
     body: str
     attachments: list[Attachment]
     synthetic: bool
-
-
-class Citation(Model):
-    document_id: str
-    quote: str = Field(min_length=1, max_length=2000)
-
-
-class Candidate(Model):
-    value: str = Field(min_length=1, max_length=4000)
-    confidence: float = Field(ge=0, le=1)
-    evidence: list[Citation] = Field(min_length=1, max_length=8)
-
-
-class Classification(Model):
-    lob: Literal["Motor", "Unknown"]
-    case_type: CaseType
-    intent: Literal["new_notification", "follow_up", "unknown"]
-    confidence: float = Field(ge=0, le=1)
-    evidence: list[Citation]
-    multiple_losses: bool
-
-
-class ExtractedFields(Model):
-    policy_reference: list[Candidate] = Field(default_factory=list)
-    claimant_name: list[Candidate] = Field(default_factory=list)
-    vehicle_registration: list[Candidate] = Field(default_factory=list)
-    loss_date: list[Candidate] = Field(default_factory=list)
-    loss_description: list[Candidate] = Field(default_factory=list)
-
-    def candidates(self, name: FieldName) -> list[Candidate]:
-        return getattr(self, name)
-
-
-class ClaimAnalysis(Model):
-    classification: Classification
-    fields: ExtractedFields
-    review_reasons: list[str]
-
-
-class PageSpan(Model):
-    page: int = Field(ge=1)
-    start: int = Field(ge=0)
-    end: int = Field(ge=0)
-
-
-class EvidenceDocument(Model):
-    document_id: str
-    message_key: str
-    filename: str
-    text: str
-    pages: list[PageSpan] = Field(default_factory=list)
-
-
-class GroundedCitation(Model):
-    document_id: str
-    quote: str
-    start: int
-    end: int
-    page: int | None = None
 
 
 class FieldValue(Model):

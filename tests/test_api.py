@@ -1,9 +1,11 @@
 import base64
 import asyncio
 import json
+import sqlite3
 import uuid
 from dataclasses import replace
 
+import pytest
 from fastapi.testclient import TestClient
 
 from email_intake.api import create_app
@@ -18,6 +20,32 @@ def client(resources, host="127.0.0.1"):
 
 def test_api_uses_generic_email_intake_title(resources):
     assert client(resources).get("/openapi.json").json()["info"]["title"] == "Email intake case API"
+
+
+def test_api_lifespan_reuses_and_closes_its_owned_resources(resources):
+    calls = []
+
+    def factory():
+        calls.append(True)
+        return resources
+
+    with TestClient(create_app(factory), client=("127.0.0.1", 50000)) as api:
+        assert api.get("/health").status_code == 200
+        assert api.get("/cases").status_code == 200
+        assert len(calls) == 1
+    with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+        resources.store.connection.execute("SELECT 1")
+
+
+def test_unexpected_api_failures_do_not_log_raw_exception_content(resources, monkeypatch, caplog):
+    def fail(*args):
+        raise ValueError("synthetic-private-evidence-content")
+
+    monkeypatch.setattr(resources.service, "list_cases", fail)
+    api = TestClient(create_app(lambda: resources), client=("127.0.0.1", 50000), raise_server_exceptions=False)
+    assert api.get("/cases").status_code == 500
+    assert "error_type=ValueError" in caplog.text
+    assert "synthetic-private-evidence-content" not in caplog.text
 
 
 def test_synthetic_upload_status_and_review_api(resources):

@@ -1,0 +1,9 @@
+Synthetic Motor loss report. No real customer data.
+case_type: OD Repair
+policy_reference: DEMO-MOTOR-100
+claimant_name: Synthetic Driver
+vehicle_registration: DEMO 123
+loss_date: 2026-10-28
+loss_description: Synthetic rear-end collision with damage to the rear bumper
+repair_estimate: missing
+third_party_involvement: reported
