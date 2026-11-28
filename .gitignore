@@ -233,7 +233,7 @@ cython_debug/
 
 
 # Copilot 
-.github/copilot/.
+/.github/copilot/.
 
 
 # Cursor
