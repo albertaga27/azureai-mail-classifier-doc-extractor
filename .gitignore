@@ -232,8 +232,8 @@ cython_debug/
 .pypirc
 
 
-# Copilot 
-/.github/copilot/.
+# Copilot
+/.github/copilot/
 
 
 # Cursor
