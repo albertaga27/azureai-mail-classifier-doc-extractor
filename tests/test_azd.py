@@ -102,6 +102,51 @@ def test_standalone_bicep_parameters_cannot_shadow_the_azd_environment_mapping()
     assert (ROOT / "infra/private.bicepparam").is_file()
 
 
+TENANT_ID = "00000000-0000-0000-0000-000000000001"
+
+
+@pytest.fixture
+def stub_az(tmp_path):
+    log = tmp_path / "az.log"
+    stub = tmp_path / "az"
+    # Records every call and reports SIGNED_IN_TENANT as the `az account show` tenant.
+    stub.write_text(f'#!/bin/sh\necho "$*" >> "{log}"\necho "$SIGNED_IN_TENANT"\n')
+    stub.chmod(0o755)
+    environment = {name: value for name, value in os.environ.items() if name != "AZURE_TENANT_ID"}
+    environment["PATH"] = f"{tmp_path}{os.pathsep}{environment['PATH']}"
+    return environment, log
+
+
+def register_api(environment, *arguments):
+    return subprocess.run(
+        ["sh", str(ROOT / "scripts/create-api-app-registration.sh"), *arguments],
+        env=environment, capture_output=True, text=True,
+    )
+
+
+def test_api_registration_refuses_a_different_signed_in_tenant(stub_az):
+    environment, log = stub_az
+    environment["SIGNED_IN_TENANT"] = str(uuid.uuid4())
+    result = register_api(environment, "--tenant-id", TENANT_ID)
+    assert result.returncode != 0
+    assert f"az login --tenant {TENANT_ID}" in result.stderr
+    assert log.read_text().splitlines() == ["account show --query tenantId -o tsv"]
+
+
+@pytest.mark.parametrize("arguments", [
+    (),
+    ("--tenant-id", "replace-this-value"),
+    ("--tenant-id", TENANT_ID, "--caller-app-id", "replace-this-value"),
+    ("--tenant-id", TENANT_ID, "--display-name", "x' or displayName ne 'y"),
+], ids=["missing-tenant", "placeholder-tenant", "placeholder-caller", "filter-injection"])
+def test_api_registration_rejects_unsafe_input_before_calling_azure(stub_az, arguments):
+    environment, log = stub_az
+    result = register_api(environment, *arguments)
+    assert result.returncode != 0
+    assert "create-api-app-registration:" in result.stderr
+    assert not log.exists()
+
+
 def test_fnol_deployment_excludes_all_local_settings_variants():
     ignore = (ROOT / "src/backend/.funcignore").read_text().splitlines()
     assert "local.settings*.json" in ignore
