@@ -2,7 +2,8 @@
 
 **Bicep for the FNOL prototype. Provisioning is an explicit, billable action.**
 
-Default scope: a new `rg-fnol-intake-dev` in `swedencentral`. The reference
+The [private deployment parameters](private.bicepparam) define the default resource
+group name and region. The reference
 [underwriting repository](https://github.com/albertaga27/insurance-agentic-underwriting)
 inspired the separated stores, workload identity and Functions deployment structure.
 Its resource IDs, hosted agents, tenant settings and policy exceptions are not reused.
@@ -55,10 +56,10 @@ subscription and region so machine-wide defaults cannot select a different targe
 
 ```bash
 azd auth login
-azd env new email-intake-dev --subscription "<subscription-id>" \
-  --location swedencentral --no-prompt
+azd env new "<azd-environment-name>" --subscription "<subscription-id>" \
+  --location "<azure-region>" --no-prompt
 azd env set AZURE_TENANT_ID "<tenant-id>"
-azd env set AZURE_RESOURCE_GROUP rg-email-intake-dev
+azd env set AZURE_RESOURCE_GROUP "<resource-group-name>"
 ```
 
 An administrator or authorized application owner must configure a dedicated
@@ -74,13 +75,13 @@ single-tenant Entra API registration and service principal before provisioning:
 exactly these settings through Azure CLI and Microsoft Graph and is safe to re-run.
 Run it as a user who can register applications and assign app roles, for example a
 Cloud Application Administrator. It refuses to run if Azure CLI is signed in to a
-different tenant. By default it names the registration `email-intake-api-dev`,
-preauthorizes Azure CLI and assigns `Claims.Reviewer` to the signed-in user; `--help`
-lists the overrides, such as `--reviewer` for other test reviewers:
+different tenant. By default it preauthorizes Azure CLI and assigns `Claims.Reviewer`
+to the signed-in user. Use `--display-name` to choose the registration name or
+`--reviewer` to assign a different test reviewer:
 
 ```bash
 az login --tenant "<tenant-id>"
-sh scripts/create-api-app-registration.sh --azd-env email-intake-dev
+sh scripts/create-api-app-registration.sh --azd-env "<azd-environment-name>"
 ```
 
 Store the resulting identifiers only in the ignored environment, not this guide
@@ -113,10 +114,9 @@ azd up --no-prompt
 
 The preview does not reserve service capacity. Entra permissions, Azure Policy,
 regional capacity, quota, private DNS and managed-identity role propagation still
-need live verification. `azd up` does not enable mailbox polling. See the approved
-local cloud-test runbook under ignored `.azure/` working state for environment-specific
-scope and checked constraints. Keep that state private; this guide is the reusable,
-source-controlled procedure. The existing private-network topology has an estimated
+need live verification. `azd up` does not enable mailbox polling. Keep runbooks
+with environment-specific scope and validation results in ignored `.azure/`
+working state, not in source control. The existing private-network topology has an estimated
 USD 115/month networking floor at 730 hours/month, plus usage charges; recheck current
 prices before provisioning.
 
@@ -234,6 +234,65 @@ keys or secrets. The Function App deploys **infrastructure only** until its appl
 package is published.
 
 ## Before live mailbox intake
+
+### Grant scoped mailbox access
+
+After provisioning, [grant-mailbox-access.ps1](../scripts/grant-mailbox-access.ps1)
+reads the subscription, tenant and Function App from the azd environment you
+specify with `-EnvironmentName`. There is no default target.
+It resolves the attached managed identity and checks that `AZURE_CLIENT_ID` selects
+it and `MAILBOX_ENABLED=false`. It does not use the reviewer API registration.
+Run from the repository root with PowerShell 7.2 or newer and Azure CLI signed in:
+
+```powershell
+# Read-only: retrieve the actual client ID and principal ID, without Exchange login.
+pwsh -File scripts/grant-mailbox-access.ps1 `
+  -EnvironmentName "<azd-environment-name>" -Mailbox "<shared-mailbox-primary-smtp>"
+
+# Install once if missing, inside PowerShell.
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+
+# Changes Exchange permissions; sign in as an authorized Exchange administrator.
+pwsh -File scripts/grant-mailbox-access.ps1 `
+  -EnvironmentName "<azd-environment-name>" -Mailbox "<shared-mailbox-primary-smtp>" `
+  -AdminUpn "<exchange-admin-upn>" -DeniedMailbox "<another-existing-mailbox>" -Apply
+```
+
+The apply mode requires Exchange Organization Management/delegated role-assignment
+permissions. Add `-Device` if browser sign-in is unavailable; both sign-in modes
+explicitly target the deployment tenant. It verifies the connected tenant and exact scope membership, creates
+the Exchange service-principal reference and scoped `Application Mail.Read` assignment,
+then tests both the allowed and denied mailboxes. Matching grants are reused on rerun;
+conflicting scopes or Exchange roles cause an error, not an overwrite.
+For this dedicated identity, **any existing Entra application-role grant** causes an
+error requiring administrator review: Entra grants are additive and may bypass the scope.
+Azure resource RBAC assignments are unaffected. No secrets, Entra API permissions or
+mailbox app settings are created or changed.
+
+The script also checks `(Get-OrganizationConfig).IsDehydrated` before changing any
+Exchange objects. If it is `True`, an administrator must approve the one-time
+organization-wide customization prerequisite. The script never enables it automatically.
+In an Exchange Online PowerShell connection to the deployment tenant, run:
+
+```powershell
+if ((Get-OrganizationConfig).IsDehydrated) {
+    Enable-OrganizationCustomization -Confirm
+}
+Get-OrganizationConfig | Select-Object IsDehydrated
+```
+
+Wait until `IsDehydrated` is `False`, disconnect, then rerun the grant script.
+If a previous attempt already created the Exchange service-principal reference,
+the rerun reuses it. This prerequisite does not itself grant mailbox access. See
+[Enable-OrganizationCustomization](https://learn.microsoft.com/powershell/module/exchangepowershell/enable-organizationcustomization).
+
+Exchange's test bypasses permission caches. Allow 30 minutes to 2 hours, then verify
+real Microsoft Graph access from the deployed managed identity before enabling polling.
+If apply fails partway through, inspect the reported objects; the script does not
+automatically remove grants. See
+[Exchange RBAC for Applications](https://learn.microsoft.com/exchange/permissions-exo/application-rbac).
+
+### Remaining safeguards
 
 - Approve the actual field/document rules, privacy/retention controls and operational owner.
 - Grant **mailbox-scoped read access** to the workload identity through the approved
